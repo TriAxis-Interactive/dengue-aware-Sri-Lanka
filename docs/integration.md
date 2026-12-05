@@ -39,3 +39,26 @@ Clients never talk to S3 or `dengue-ml` directly.
 
 - `bearerAuth` — end users (web, mobile).
 - `serviceAuth` — `dengue-ml` → backend internal endpoints.
+
+Intended roles (citizen / officer / ML service): see [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
+
+## How to pin this repo (recommended)
+
+Until automated packaging exists:
+
+1. Tag releases on `dengue-shared` (`v0.1.0`, `v0.1.1`, …).
+2. In each consumer, record the pinned tag under **Pinned contract** in that repo’s README.
+3. Generate or copy clients from that tag’s `openapi/openapi.yaml`.
+4. Use `packages/ts` or `packages/python` only for shared enums/constants — not as a substitute for the full API.
+
+Do not track floating `main` of `dengue-shared` in production builds.
+
+## Privacy & artifacts
+
+- Citizen photos: S3 via backend only — never commit image binaries to git.
+- ML weights and raw surveillance dumps: stay out of git; use ignored paths (`models/`, `data/raw/`, etc.).
+- Sample data only in designated sample folders, anonymized.
+
+## Collaboration pointer
+
+Team ownership, branch names, and handoff checklist: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).

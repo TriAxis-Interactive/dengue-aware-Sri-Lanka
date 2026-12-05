@@ -20,3 +20,15 @@
 ## Out of contract
 
 Training code, model weights, notebooks, UI components, S3 bucket layout details, and cron schedules live in their owning repos—not here.
+
+## Team ownership (summary)
+
+| Repo | Primary owner |
+|------|----------------|
+| `dengue-shared` | ashmax77 (contract PRs); both consume |
+| `dengue-ml` | ashmax77 |
+| `dengue-backend` | Split — see that repo’s README (ashmax77 = `/internal/ml/*`, ssg1113 = public UI APIs) |
+| `dengue-web` | ssg1113 |
+| `dengue-mobile` | ssg1113 |
+
+Full collaboration rules: [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Diagrams and cross-repo data access: [`../README.md`](../README.md).

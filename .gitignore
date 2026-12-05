@@ -1,1 +1,23 @@
+# Cursor / IDE
 .cursor/
+.idea/
+.vscode/
+
+# Secrets (if any local tooling)
+.env
+.env.*
+!.env.example
+
+# Node / Python local installs under packages
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db

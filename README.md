@@ -17,85 +17,158 @@ This repository is the single place for stable cross-cutting agreements. Backend
 | `dengue-ml` | Train/run forecasting + CNN; publish **results only** via backend |
 | **S3** | Object storage for citizen photos (accessed only through backend) |
 
+### Color legend
+
+| Color | Component |
+|-------|-----------|
+| Teal | `dengue-mobile` |
+| Blue | `dengue-web` |
+| Amber | `dengue-backend` (hub) |
+| Slate | S3 photo storage |
+| Green | `dengue-ml` |
+| Violet | `dengue-shared` (contracts) |
+| Coral | Surveillance files / cron inputs |
+
 ### System overview
 
 ```mermaid
 flowchart TB
-  subgraph clients ["Client apps"]
-    MOBILE["dengue-mobile<br/>Citizen reporting"]
-    WEB["dengue-web<br/>Authority dashboard"]
-  end
+  SHARED["dengue-shared<br/>OpenAPI · constants · schemas"]
 
-  SHARED["dengue-shared<br/>OpenAPI · constants · schemas · packages"]
-
+  MOBILE["dengue-mobile<br/>Citizen reporting"]
+  WEB["dengue-web<br/>Authority dashboard"]
   BACKEND["dengue-backend<br/>API · auth · orchestration"]
+  S3["S3<br/>Citizen photos"]
+  ML["dengue-ml<br/>Forecast + CNN"]
+  SURV["CSV / XLSX / PDF<br/>+ cron updates"]
 
-  subgraph data ["Data & ML"]
-    S3["S3<br/>Citizen photos"]
-    ML["dengue-ml<br/>Forecasting + CNN training/inference"]
-    SURV["Surveillance inputs<br/>CSV / XLSX / PDF · cron"]
-  end
+  MOBILE -.->|pin contract| SHARED
+  WEB -.->|pin contract| SHARED
+  BACKEND -.->|implements| SHARED
+  ML -.->|pin contract| SHARED
 
-  MOBILE -.->|"pin contract / codegen"| SHARED
-  WEB -.->|"pin contract / codegen"| SHARED
-  BACKEND -.->|"implements contract"| SHARED
-  ML -.->|"enums · internal payloads"| SHARED
+  MOBILE <-->|public HTTP| BACKEND
+  WEB <-->|public HTTP| BACKEND
+  BACKEND <-->|upload · signed URL| S3
+  BACKEND <-->|internal /ml/*| ML
+  SURV -->|train / retrain| ML
 
-  MOBILE -->|"POST /reports · GET /alerts"| BACKEND
-  WEB -->|"GET /forecasts · /reports · /alerts · /cnn"| BACKEND
+  classDef mobile fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+  classDef web fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A,stroke-width:2px
+  classDef backend fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef s3 fill:#E2E8F0,stroke:#475569,color:#1E293B,stroke-width:2px
+  classDef ml fill:#DCFCE7,stroke:#15803D,color:#14532D,stroke-width:2px
+  classDef shared fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95,stroke-width:2px
+  classDef surv fill:#FFEDD5,stroke:#EA580C,color:#7C2D12,stroke-width:2px
 
-  BACKEND <-->|"store / signed access"| S3
-  BACKEND <-->|"/internal/ml/*"| ML
-  SURV -->|"train / retrain"| ML
+  class MOBILE mobile
+  class WEB web
+  class BACKEND backend
+  class S3 s3
+  class ML ml
+  class SHARED shared
+  class SURV surv
 ```
 
 ### End-to-end data workflows
 
+Four separate flows (read top → bottom in each). Amber backend is always the hub — clients never talk to S3 or ML directly.
+
+#### 1. Citizen photo report
+
 ```mermaid
-sequenceDiagram
-  autonumber
-  participant Citizen as dengue-mobile
-  participant Auth as dengue-web
-  participant API as dengue-backend
-  participant Store as S3
-  participant ML as dengue-ml
-  participant Shared as dengue-shared
+flowchart LR
+  A["dengue-mobile<br/>Citizen takes photo"] --> B["POST /reports<br/>photo + geo"]
+  B --> C["dengue-backend<br/>validate + store meta"]
+  C --> D["S3<br/>save image"]
+  C --> E["201 Report<br/>submitted / queued"]
+  E --> A
+  C --> F["dengue-web<br/>GET /reports"]
 
-  Note over Shared: All HTTP shapes pinned from OpenAPI v0.1.0
+  classDef mobile fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+  classDef web fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A,stroke-width:2px
+  classDef backend fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef s3 fill:#E2E8F0,stroke:#475569,color:#1E293B,stroke-width:2px
+  classDef step fill:#FFF7ED,stroke:#C2410C,color:#7C2D12,stroke-width:1px
 
-  rect rgb(245, 248, 252)
-    Note over Citizen,Store: 1. Citizen photo report
-    Citizen->>API: POST /reports (multipart photo + geo)
-    API->>Store: Put object
-    API-->>Citizen: Report created (status=submitted/queued)
-    API-->>Auth: Visible on GET /reports
-  end
+  class A mobile
+  class F web
+  class C backend
+  class D s3
+  class B,E step
+```
 
-  rect rgb(245, 252, 248)
-    Note over API,ML: 2. CNN breeding-site analysis
-    ML->>API: GET /internal/ml/photos/pending
-    API->>Store: Signed/mediated photo URL
-    API-->>ML: Pending photo jobs
-    ML->>ML: CNN inference
-    ML->>API: POST /internal/ml/cnn-results
-    API-->>Auth: GET /reports/{id}/cnn
-    API-->>Citizen: Updated report / optional alert
-  end
+#### 2. CNN breeding-site analysis
 
-  rect rgb(252, 248, 245)
-    Note over ML,Auth: 3. Incidence forecasting
-    Note over ML: Train on CSV/XLSX/PDF (+ cron updates)
-    ML->>API: POST /internal/ml/forecasts
-    Auth->>API: GET /forecasts · GET /forecasts/{district}
-    API-->>Auth: Risk / predicted incidence by district
-  end
+```mermaid
+flowchart LR
+  A["dengue-ml<br/>poll pending jobs"] --> B["GET /internal/ml<br/>/photos/pending"]
+  B --> C["dengue-backend"]
+  C --> D["S3<br/>signed photo URL"]
+  D --> C
+  C --> A
+  A --> E["CNN inference"]
+  E --> F["POST /internal/ml<br/>/cnn-results"]
+  F --> C
+  C --> G["dengue-web<br/>GET .../cnn"]
+  C --> H["dengue-mobile<br/>updated status"]
 
-  rect rgb(250, 245, 252)
-    Note over API,Citizen: 4. Alerts
-    API->>API: Derive or store alert
-    Auth->>API: GET /alerts
-    Citizen->>API: GET /alerts (subscribed)
-  end
+  classDef mobile fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+  classDef web fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A,stroke-width:2px
+  classDef backend fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef s3 fill:#E2E8F0,stroke:#475569,color:#1E293B,stroke-width:2px
+  classDef ml fill:#DCFCE7,stroke:#15803D,color:#14532D,stroke-width:2px
+  classDef step fill:#F0FDF4,stroke:#16A34A,color:#14532D,stroke-width:1px
+
+  class A,E ml
+  class C backend
+  class D s3
+  class G web
+  class H mobile
+  class B,F step
+```
+
+#### 3. Incidence forecasting
+
+```mermaid
+flowchart LR
+  A["CSV / XLSX / PDF<br/>+ cron updates"] --> B["dengue-ml<br/>train / predict"]
+  B --> C["POST /internal/ml<br/>/forecasts"]
+  C --> D["dengue-backend<br/>store batch"]
+  E["dengue-web<br/>dashboard"] --> F["GET /forecasts<br/>GET /forecasts/{district}"]
+  F --> D
+  D --> E
+
+  classDef web fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A,stroke-width:2px
+  classDef backend fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef ml fill:#DCFCE7,stroke:#15803D,color:#14532D,stroke-width:2px
+  classDef surv fill:#FFEDD5,stroke:#EA580C,color:#7C2D12,stroke-width:2px
+  classDef step fill:#EFF6FF,stroke:#2563EB,color:#1E3A8A,stroke-width:1px
+
+  class A surv
+  class B ml
+  class D backend
+  class E web
+  class C,F step
+```
+
+#### 4. Alerts
+
+```mermaid
+flowchart LR
+  A["dengue-backend<br/>derive / store alert"] --> B["GET /alerts"]
+  B --> C["dengue-web<br/>authority view"]
+  B --> D["dengue-mobile<br/>citizen view"]
+
+  classDef mobile fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
+  classDef web fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A,stroke-width:2px
+  classDef backend fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px
+  classDef step fill:#F5F3FF,stroke:#7C3AED,color:#4C1D95,stroke-width:1px
+
+  class A backend
+  class C web
+  class D mobile
+  class B step
 ```
 
 ### Boundary rules
@@ -104,6 +177,41 @@ sequenceDiagram
 - `dengue-ml` is heavy and isolated: it pulls photo jobs and pushes results through **internal** backend paths only.
 - `dengue-web` is the decision center (maps, forecasts, reports, CNN overlays) — all reads go through the backend.
 - Contract changes start in this repo, then backend, then web/mobile/ML pin the new tag.
+
+## Cross-repository data access (for `dengue-web` & `dengue-mobile`)
+
+There is **no shared database** and **no distributed / cross-repo transaction** between web, mobile, backend, and ML. Each app keeps its own UI state; **`dengue-backend` is the only system of record** for forecasts, reports, CNN results, and alerts.
+
+### How teammates on web / mobile get data
+
+1. **Pin this contract** — lock `dengue-shared` to a tag or commit (same version the backend implements).
+2. **Talk only to the backend HTTP API** — use the public paths in `openapi/openapi.yaml`. Do not import backend code, query its DB, or call S3 / `dengue-ml`.
+3. **Authenticate** — send `Authorization: Bearer <JWT>` (`bearerAuth` in OpenAPI). Backend validates the token and enforces roles.
+4. **Configure the API base URL** — e.g. `NEXT_PUBLIC_API_BASE_URL` / `EXPO_PUBLIC_API_BASE_URL` → `http://localhost:8000/v1` in local, prod URL in deploy.
+5. **Prefer a generated client** from OpenAPI; until then use `packages/ts` (`@dengue-aware/shared`) for shared enums/types and typed `fetch` wrappers in each app.
+
+### What each client should call
+
+| Need | Who | Endpoint(s) |
+|------|-----|-------------|
+| District forecasts / risk | `dengue-web` | `GET /forecasts`, `GET /forecasts/{districtCode}` |
+| Report list / map / detail | `dengue-web`, `dengue-mobile` | `GET /reports`, `GET /reports/{reportId}` |
+| CNN result for a report | `dengue-web` (and mobile if shown) | `GET /reports/{reportId}/cnn` (or `report.cnn` on the report) |
+| Submit a breeding-site photo | `dengue-mobile` | `POST /reports` (`multipart/form-data`) |
+| Alerts | both | `GET /alerts` |
+| Health | both (optional) | `GET /health`, `GET /ready` |
+
+`/internal/ml/*` is **not** for web or mobile — service auth only for `dengue-ml`.
+
+### Consistency rules (instead of cross-repo transactions)
+
+- **Single write path** — only the backend mutates domain data. Web/mobile send HTTP requests; they do not coordinate multi-repo commits.
+- **Read after write** — after `POST /reports`, use the `201` body or a follow-up `GET` for the canonical report (status, `photoUrl`, later `cnn`).
+- **Eventual CNN / forecast updates** — analysis and model runs are async. Poll or refresh `GET /reports/{id}` / `GET /forecasts`; do not assume CNN is present immediately after upload.
+- **Idempotent client UX** — treat network retries safely; do not assume a failed response means nothing was stored—confirm with `GET` when unsure.
+- **Version lock** — if web/mobile and backend pin different `dengue-shared` versions, payloads can diverge. Bump together after contract tags.
+
+More detail: [`docs/integration.md`](docs/integration.md).
 
 ## Current contract
 
@@ -126,3 +234,19 @@ sequenceDiagram
 - Run services or store citizen photos / surveillance datasets
 
 Keep this repo lightweight. Only stable contracts and documentation belong here.
+
+## Scaffold status
+
+Contract files under `openapi/`, `constants/`, `schemas/`, and `packages/` are the starting **v0.1.0** surface. Treat breaking edits as versioned PRs. Collaboration rules: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Team ownership
+
+| Role | GitHub | Responsibility here |
+|------|--------|---------------------|
+| Contract maintainer | **ashmax77** | OpenAPI, constants, schemas, packages, docs |
+| Consumer | **ssg1113** | Pins a tag/SHA; generates clients; does not invent fields |
+| Consumer | **ashmax77** (via ML/backend) | Pins the same contract for internal ML payloads |
+
+## Pinned contract
+
+Consumers should pin **`v0.1.0`** (or newer tagged release) — not floating `main`.

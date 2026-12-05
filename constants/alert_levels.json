@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "alertLevels": [
+    { "code": "info", "label": "Info", "severity": 1 },
+    { "code": "watch", "label": "Watch", "severity": 2 },
+    { "code": "warning", "label": "Warning", "severity": 3 },
+    { "code": "critical", "label": "Critical", "severity": 4 }
+  ]
+}

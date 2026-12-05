@@ -1,1 +1,23 @@
-{}
+{
+  "version": "0.1.0",
+  "reportStatuses": [
+    { "code": "submitted", "label": "Submitted", "description": "Citizen report received by backend" },
+    { "code": "queued", "label": "Queued", "description": "Waiting for CNN analysis" },
+    { "code": "analyzing", "label": "Analyzing", "description": "CNN job in progress" },
+    { "code": "analyzed", "label": "Analyzed", "description": "CNN result available" },
+    { "code": "rejected", "label": "Rejected", "description": "Invalid or spam report" },
+    { "code": "closed", "label": "Closed", "description": "Handled by authorities" }
+  ],
+  "cnnLabels": [
+    { "code": "breeding_likely", "label": "Breeding likely" },
+    { "code": "breeding_unlikely", "label": "Breeding unlikely" },
+    { "code": "uncertain", "label": "Uncertain" },
+    { "code": "invalid_image", "label": "Invalid image" }
+  ],
+  "riskLevels": [
+    { "code": "low", "label": "Low" },
+    { "code": "moderate", "label": "Moderate" },
+    { "code": "high", "label": "High" },
+    { "code": "very_high", "label": "Very high" }
+  ]
+}

@@ -1,0 +1,795 @@
+openapi: 3.0.3
+info:
+  title: Dengue Aware API
+  description: |
+    Shared HTTP contract for the Dengue Early-Warning system.
+
+    Consumers:
+    - `dengue-backend` implements this API
+    - `dengue-web` and `dengue-mobile` generate clients from tagged versions
+    - `dengue-ml` exchanges forecast and CNN results via the internal paths
+
+    Photos are never exchanged with S3 from clients directly; uploads go through
+    the backend. ML receives photo access and returns analysis results through
+    the internal endpoints.
+  version: 0.1.0
+  contact:
+    name: TriAxis Interactive
+
+servers:
+  - url: https://api.example.com/v1
+    description: Production (replace when deployed)
+  - url: http://localhost:8000/v1
+    description: Local development
+
+tags:
+  - name: health
+    description: Liveness and readiness
+  - name: forecasts
+    description: District dengue risk and incidence forecasts
+  - name: reports
+    description: Citizen breeding-site reports
+  - name: cnn
+    description: CNN analysis results for citizen photos
+  - name: alerts
+    description: Authority-facing alerts and notifications
+  - name: internal-ml
+    description: Service-to-service endpoints for dengue-ml (not for public clients)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      summary: Liveness check
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /ready:
+    get:
+      tags: [health]
+      summary: Readiness check
+      operationId: getReady
+      security: []
+      responses:
+        "200":
+          description: Service is ready to accept traffic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Dependencies unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /forecasts:
+    get:
+      tags: [forecasts]
+      summary: List latest forecasts
+      operationId: listForecasts
+      parameters:
+        - $ref: "#/components/parameters/DistrictCodeQuery"
+        - $ref: "#/components/parameters/HorizonDaysQuery"
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/PageSizeQuery"
+      responses:
+        "200":
+          description: Paginated forecast list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForecastListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /forecasts/{districtCode}:
+    get:
+      tags: [forecasts]
+      summary: Get forecast for a district
+      operationId: getForecastByDistrict
+      parameters:
+        - $ref: "#/components/parameters/DistrictCodePath"
+        - $ref: "#/components/parameters/HorizonDaysQuery"
+      responses:
+        "200":
+          description: District forecast
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Forecast"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /reports:
+    get:
+      tags: [reports]
+      summary: List citizen reports
+      operationId: listReports
+      parameters:
+        - $ref: "#/components/parameters/DistrictCodeQuery"
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/ReportStatus"
+        - name: bbox
+          in: query
+          description: Bounding box as minLon,minLat,maxLon,maxLat
+          schema:
+            type: string
+            example: "79.8,6.8,80.0,7.0"
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/PageSizeQuery"
+      responses:
+        "200":
+          description: Paginated report list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+    post:
+      tags: [reports]
+      summary: Create a citizen report with photo
+      description: |
+        Mobile clients submit metadata plus a photo. The backend stores the
+        image in S3 and returns the created report (photo URL is backend-mediated).
+      operationId: createReport
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CreateReportMultipart"
+      responses:
+        "201":
+          description: Report created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /reports/{reportId}:
+    get:
+      tags: [reports]
+      summary: Get a citizen report
+      operationId: getReport
+      parameters:
+        - $ref: "#/components/parameters/ReportIdPath"
+      responses:
+        "200":
+          description: Report detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /reports/{reportId}/cnn:
+    get:
+      tags: [cnn]
+      summary: Get CNN analysis for a report
+      operationId: getReportCnnAnalysis
+      parameters:
+        - $ref: "#/components/parameters/ReportIdPath"
+      responses:
+        "200":
+          description: CNN analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnnAnalysis"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /alerts:
+    get:
+      tags: [alerts]
+      summary: List alerts for authorities / subscribed citizens
+      operationId: listAlerts
+      parameters:
+        - $ref: "#/components/parameters/DistrictCodeQuery"
+        - name: level
+          in: query
+          schema:
+            $ref: "#/components/schemas/AlertLevel"
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/PageSizeQuery"
+      responses:
+        "200":
+          description: Paginated alerts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /internal/ml/photos/pending:
+    get:
+      tags: [internal-ml]
+      summary: List photos pending CNN analysis
+      operationId: listPendingCnnPhotos
+      security:
+        - serviceAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/PageSizeQuery"
+      responses:
+        "200":
+          description: Pending photo jobs for ML
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PendingPhotoListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /internal/ml/cnn-results:
+    post:
+      tags: [internal-ml]
+      summary: Submit CNN analysis results from dengue-ml
+      operationId: submitCnnResults
+      security:
+        - serviceAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnnResultBatch"
+      responses:
+        "202":
+          description: Results accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /internal/ml/forecasts:
+    post:
+      tags: [internal-ml]
+      summary: Publish forecast batch from dengue-ml
+      operationId: submitForecastBatch
+      security:
+        - serviceAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForecastBatch"
+      responses:
+        "202":
+          description: Forecast batch accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcceptedResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: End-user auth for web and mobile
+    serviceAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Service credential for dengue-ml → backend
+
+  parameters:
+    DistrictCodePath:
+      name: districtCode
+      in: path
+      required: true
+      schema:
+        $ref: "#/components/schemas/DistrictCode"
+    DistrictCodeQuery:
+      name: districtCode
+      in: query
+      required: false
+      schema:
+        $ref: "#/components/schemas/DistrictCode"
+    HorizonDaysQuery:
+      name: horizonDays
+      in: query
+      required: false
+      description: Forecast horizon in days
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 90
+        default: 14
+    ReportIdPath:
+      name: reportId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PageQuery:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSizeQuery:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  responses:
+    Error:
+      description: Unexpected error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: validation_error
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+        version:
+          type: string
+          example: "0.1.0"
+        time:
+          type: string
+          format: date-time
+
+    AcceptedResponse:
+      type: object
+      required: [accepted, count]
+      properties:
+        accepted:
+          type: boolean
+        count:
+          type: integer
+          minimum: 0
+
+    Pagination:
+      type: object
+      required: [page, pageSize, total]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+
+    DistrictCode:
+      type: string
+      description: Stable district code (see constants/districts.json)
+      example: COL
+      enum:
+        - COL
+        - GAM
+        - KAL
+        - KAN
+        - MAT
+        - NUE
+        - GAL
+        - MTR
+        - HAM
+        - JAF
+        - KIL
+        - MAN
+        - VAV
+        - MUL
+        - BAT
+        - AMP
+        - TRI
+        - KUR
+        - PUT
+        - ANU
+        - POL
+        - BAD
+        - MON
+        - RAT
+        - KEG
+
+    AlertLevel:
+      type: string
+      enum: [info, watch, warning, critical]
+
+    ReportStatus:
+      type: string
+      enum:
+        - submitted
+        - queued
+        - analyzing
+        - analyzed
+        - rejected
+        - closed
+
+    CnnLabel:
+      type: string
+      enum:
+        - breeding_likely
+        - breeding_unlikely
+        - uncertain
+        - invalid_image
+
+    RiskLevel:
+      type: string
+      enum: [low, moderate, high, very_high]
+
+    GeoPoint:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+        accuracyMeters:
+          type: number
+          format: float
+          minimum: 0
+
+    Forecast:
+      type: object
+      required:
+        - districtCode
+        - horizonDays
+        - riskLevel
+        - predictedIncidence
+        - modelVersion
+        - generatedAt
+      properties:
+        districtCode:
+          $ref: "#/components/schemas/DistrictCode"
+        horizonDays:
+          type: integer
+          minimum: 1
+        riskLevel:
+          $ref: "#/components/schemas/RiskLevel"
+        predictedIncidence:
+          type: number
+          format: double
+          minimum: 0
+          description: Predicted incident count (or rate) for the horizon
+        predictedDeaths:
+          type: number
+          format: double
+          minimum: 0
+          nullable: true
+        confidenceLow:
+          type: number
+          format: double
+          nullable: true
+        confidenceHigh:
+          type: number
+          format: double
+          nullable: true
+        modelVersion:
+          type: string
+          example: forecast-lgbm-2026.12.01
+        generatedAt:
+          type: string
+          format: date-time
+
+    ForecastListResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Forecast"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    ForecastBatch:
+      type: object
+      required: [modelVersion, generatedAt, items]
+      properties:
+        modelVersion:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/Forecast"
+
+    CreateReportMultipart:
+      type: object
+      required: [latitude, longitude, photo]
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        accuracyMeters:
+          type: number
+          format: float
+        districtCode:
+          $ref: "#/components/schemas/DistrictCode"
+        notes:
+          type: string
+          maxLength: 2000
+        capturedAt:
+          type: string
+          format: date-time
+        photo:
+          type: string
+          format: binary
+          description: Breeding-site photo
+
+    Report:
+      type: object
+      required:
+        - id
+        - status
+        - location
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+        districtCode:
+          $ref: "#/components/schemas/DistrictCode"
+        location:
+          $ref: "#/components/schemas/GeoPoint"
+        notes:
+          type: string
+          nullable: true
+        photoUrl:
+          type: string
+          format: uri
+          description: Backend-mediated URL (signed or proxied); never a raw public S3 URL contract
+        capturedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        cnn:
+          allOf:
+            - $ref: "#/components/schemas/CnnAnalysis"
+          nullable: true
+
+    ReportListResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Report"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    CnnAnalysis:
+      type: object
+      required:
+        - reportId
+        - label
+        - confidence
+        - modelVersion
+        - analyzedAt
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        label:
+          $ref: "#/components/schemas/CnnLabel"
+        confidence:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        modelVersion:
+          type: string
+          example: cnn-mobile-photos-2026.12.01
+        analyzedAt:
+          type: string
+          format: date-time
+        extras:
+          type: object
+          additionalProperties: true
+          description: Optional model-specific fields
+
+    CnnResultBatch:
+      type: object
+      required: [modelVersion, items]
+      properties:
+        modelVersion:
+          type: string
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/CnnAnalysis"
+
+    PendingPhotoJob:
+      type: object
+      required: [reportId, photoUrl, createdAt]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        photoUrl:
+          type: string
+          format: uri
+          description: Time-limited access URL for ML to download the image
+        districtCode:
+          $ref: "#/components/schemas/DistrictCode"
+        createdAt:
+          type: string
+          format: date-time
+
+    PendingPhotoListResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PendingPhotoJob"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    Alert:
+      type: object
+      required:
+        - id
+        - level
+        - title
+        - message
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        level:
+          $ref: "#/components/schemas/AlertLevel"
+        districtCode:
+          $ref: "#/components/schemas/DistrictCode"
+        title:
+          type: string
+        message:
+          type: string
+        relatedReportId:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    AlertListResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        pagination:
+          $ref: "#/components/schemas/Pagination"

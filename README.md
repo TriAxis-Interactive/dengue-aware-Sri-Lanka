@@ -1,1 +1,1 @@
-# dengue-aware-Sri-Lanka
+# dengue-shared

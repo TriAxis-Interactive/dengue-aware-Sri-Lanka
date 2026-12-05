@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dengue-aware.local/schemas/alert.schema.json",
+  "title": "Alert",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "level", "title", "message", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "level": {
+      "type": "string",
+      "enum": ["info", "watch", "warning", "critical"]
+    },
+    "districtCode": { "type": ["string", "null"], "minLength": 3, "maxLength": 3 },
+    "title": { "type": "string", "minLength": 1 },
+    "message": { "type": "string", "minLength": 1 },
+    "relatedReportId": { "type": ["string", "null"], "format": "uuid" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": ["string", "null"], "format": "date-time" }
+  }
+}

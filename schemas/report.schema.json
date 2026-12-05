@@ -26,6 +26,13 @@
     "photoUrl": { "type": ["string", "null"], "format": "uri" },
     "capturedAt": { "type": ["string", "null"], "format": "date-time" },
     "createdAt": { "type": "string", "format": "date-time" },
-    "updatedAt": { "type": "string", "format": "date-time" }
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "cnn": {
+      "oneOf": [
+        { "$ref": "cnn-analysis.schema.json" },
+        { "type": "null" }
+      ]
+    }
   }
 }
+

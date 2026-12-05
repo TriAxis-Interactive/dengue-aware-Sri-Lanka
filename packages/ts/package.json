@@ -1,0 +1,9 @@
+{
+  "name": "@dengue-aware/shared",
+  "version": "0.1.0",
+  "description": "Shared enums and types for Dengue Aware web/mobile (mirrors dengue-shared constants)",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "private": true,
+  "license": "UNLICENSED"
+}

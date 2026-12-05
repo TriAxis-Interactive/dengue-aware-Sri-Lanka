@@ -1,0 +1,49 @@
+"""Stable codes mirrored from constants/*.json."""
+
+DISTRICT_CODES = (
+    "COL",
+    "GAM",
+    "KAL",
+    "KAN",
+    "MAT",
+    "NUE",
+    "GAL",
+    "MTR",
+    "HAM",
+    "JAF",
+    "KIL",
+    "MAN",
+    "VAV",
+    "MUL",
+    "BAT",
+    "AMP",
+    "TRI",
+    "KUR",
+    "PUT",
+    "ANU",
+    "POL",
+    "BAD",
+    "MON",
+    "RAT",
+    "KEG",
+)
+
+REPORT_STATUSES = (
+    "submitted",
+    "queued",
+    "analyzing",
+    "analyzed",
+    "rejected",
+    "closed",
+)
+
+CNN_LABELS = (
+    "breeding_likely",
+    "breeding_unlikely",
+    "uncertain",
+    "invalid_image",
+)
+
+RISK_LEVELS = ("low", "moderate", "high", "very_high")
+
+ALERT_LEVELS = ("info", "watch", "warning", "critical")

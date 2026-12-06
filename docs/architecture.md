@@ -32,3 +32,5 @@ Training code, model weights, notebooks, UI components, S3 bucket layout details
 | `dengue-mobile` | ssg1113 |
 
 Full collaboration rules: [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Diagrams and cross-repo data access: [`../README.md`](../README.md).
+
+Decision records: [`decisions/`](decisions/).

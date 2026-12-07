@@ -33,4 +33,4 @@ Training code, model weights, notebooks, UI components, S3 bucket layout details
 
 Full collaboration rules: [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Diagrams and cross-repo data access: [`../README.md`](../README.md).
 
-Decision records: [`decisions/`](decisions/).
+Decision records: [`decisions/`](decisions/) (through ADR 005: production ingestion, supervised retraining, CNN human-in-the-loop).

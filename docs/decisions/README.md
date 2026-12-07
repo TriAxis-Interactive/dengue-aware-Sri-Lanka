@@ -6,3 +6,6 @@ Short, dated decisions for the multi-repo system. Prefer this format: Context â†
 |----|--------|
 | [001](001-agent-orchestrator-location.md) | Multilingual Agent Orchestrator location |
 | [002](002-phased-learning-and-module1-baseline.md) | Phased learning approach and Module 1 baseline-first |
+| [003](003-production-data-ingestion.md) | Production data ingestion for dengue-ml (cron / S3) |
+| [004](004-supervised-retraining-not-rl.md) | Continuous improvement via supervised retraining (not RL) |
+| [005](005-cnn-human-in-the-loop.md) | Human-in-the-loop for CNN habitat detection |

@@ -462,7 +462,7 @@ components:
 
     DistrictCode:
       type: string
-      description: Stable district code (see constants/districts.json)
+      description: Administrative district code (25; see constants/districts.json). For weekly epi RDHS units including Kalmunai (KLM), see RdhsCode / constants/rdhs.json.
       example: COL
       enum:
         - COL
@@ -481,6 +481,38 @@ components:
         - MUL
         - BAT
         - AMP
+        - TRI
+        - KUR
+        - PUT
+        - ANU
+        - POL
+        - BAD
+        - MON
+        - RAT
+        - KEG
+
+    RdhsCode:
+      type: string
+      description: RDHS reporting-unit code used in weekly epi case data (26; see constants/rdhs.json). Includes Kalmunai (KLM), which is not an administrative district.
+      example: KLM
+      enum:
+        - COL
+        - GAM
+        - KAL
+        - KAN
+        - MAT
+        - NUE
+        - GAL
+        - MTR
+        - HAM
+        - JAF
+        - KIL
+        - MAN
+        - VAV
+        - MUL
+        - BAT
+        - AMP
+        - KLM
         - TRI
         - KUR
         - PUT

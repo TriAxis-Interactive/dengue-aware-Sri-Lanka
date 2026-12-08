@@ -1,6 +1,7 @@
 {
   "version": "0.1.0",
   "country": "LK",
+  "description": "Administrative districts (25). For weekly epi RDHS units including Kalmunai, see rdhs.json.",
   "districts": [
     { "code": "COL", "name": "Colombo", "province": "Western" },
     { "code": "GAM", "name": "Gampaha", "province": "Western" },

@@ -47,4 +47,5 @@ Everything in this system is new learning for ashmax77. We need a delivery order
 ## Related
 
 - Agent location: [`001-agent-orchestrator-location.md`](001-agent-orchestrator-location.md)
+- Phase 1 weekly panel / RDHS: [`006-weekly-cases-rdhs-panel.md`](006-weekly-cases-rdhs-panel.md)
 - Architecture: [`../architecture.md`](../architecture.md)

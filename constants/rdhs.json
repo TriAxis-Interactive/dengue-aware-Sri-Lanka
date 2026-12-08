@@ -1,0 +1,33 @@
+{
+  "version": "0.1.0",
+  "country": "LK",
+  "description": "RDHS reporting units used in weekly epi case data (26). Includes Kalmunai, which is not an administrative district in districts.json.",
+  "units": [
+    { "code": "COL", "name": "Colombo", "province": "Western" },
+    { "code": "GAM", "name": "Gampaha", "province": "Western" },
+    { "code": "KAL", "name": "Kalutara", "province": "Western" },
+    { "code": "KAN", "name": "Kandy", "province": "Central" },
+    { "code": "MAT", "name": "Matale", "province": "Central" },
+    { "code": "NUE", "name": "Nuwara Eliya", "province": "Central" },
+    { "code": "GAL", "name": "Galle", "province": "Southern" },
+    { "code": "MTR", "name": "Matara", "province": "Southern" },
+    { "code": "HAM", "name": "Hambantota", "province": "Southern" },
+    { "code": "JAF", "name": "Jaffna", "province": "Northern" },
+    { "code": "KIL", "name": "Kilinochchi", "province": "Northern" },
+    { "code": "MAN", "name": "Mannar", "province": "Northern" },
+    { "code": "VAV", "name": "Vavuniya", "province": "Northern" },
+    { "code": "MUL", "name": "Mullaitivu", "province": "Northern" },
+    { "code": "BAT", "name": "Batticaloa", "province": "Eastern" },
+    { "code": "AMP", "name": "Ampara", "province": "Eastern" },
+    { "code": "KLM", "name": "Kalmunai", "province": "Eastern" },
+    { "code": "TRI", "name": "Trincomalee", "province": "Eastern" },
+    { "code": "KUR", "name": "Kurunegala", "province": "North Western" },
+    { "code": "PUT", "name": "Puttalam", "province": "North Western" },
+    { "code": "ANU", "name": "Anuradhapura", "province": "North Central" },
+    { "code": "POL", "name": "Polonnaruwa", "province": "North Central" },
+    { "code": "BAD", "name": "Badulla", "province": "Uva" },
+    { "code": "MON", "name": "Monaragala", "province": "Uva" },
+    { "code": "RAT", "name": "Ratnapura", "province": "Sabaragamuwa" },
+    { "code": "KEG", "name": "Kegalle", "province": "Sabaragamuwa" }
+  ]
+}

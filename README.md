@@ -222,10 +222,32 @@ More detail: [`docs/integration.md`](docs/integration.md).
 ## What this repo does
 
 - **OpenAPI** — Source of truth for the HTTP API (`openapi/openapi.yaml`). Web and mobile generate clients from tagged versions of this file.
-- **Constants** — Shared reference data such as districts, statuses, and alert levels.
+- **Constants** — Shared reference data: administrative **districts** (25), **RDHS** reporting units (26, includes Kalmunai `KLM`), statuses, and alert levels.
 - **Schemas** — JSON Schemas for key payloads (`schemas/*.schema.json`), including alerts.
 - **Packages** — Optional TS/Python helpers under `packages/` for shared enums/types (prefer OpenAPI codegen for full clients).
-- **Docs** — Architecture and integration notes that describe how the repos relate and how to update contracts safely.
+- **Docs** — Architecture, integration notes, and ADRs under `docs/decisions/` for how the repos relate and how to update contracts safely.
+
+## Geography codes (district vs RDHS)
+
+| Concept | File | Count | Typical use |
+|---------|------|-------|-------------|
+| Admin district | `constants/districts.json` → OpenAPI / TS / Python `DistrictCode` | 25 | Product API fields (`districtCode` on forecasts, alerts, reports) |
+| RDHS reporting unit | `constants/rdhs.json` → OpenAPI `RdhsCode`, TS/Python `RDHS_CODES` | 26 | Weekly epi case panels in `dengue-ml` (`rdhs_code`; Kalmunai = `KLM`) |
+
+Do **not** treat Kalmunai as a missing district code. It is an RDHS unit only. Decision: [`docs/decisions/006-weekly-cases-rdhs-panel.md`](docs/decisions/006-weekly-cases-rdhs-panel.md).
+
+## Decisions (ADRs)
+
+| ID | Title |
+|----|--------|
+| [001](docs/decisions/001-agent-orchestrator-location.md) | Multilingual Agent Orchestrator location |
+| [002](docs/decisions/002-phased-learning-and-module1-baseline.md) | Phased learning + Module 1 baseline-first |
+| [003](docs/decisions/003-production-data-ingestion.md) | Production ML ingestion (cron / S3) |
+| [004](docs/decisions/004-supervised-retraining-not-rl.md) | Supervised retraining (not RL) |
+| [005](docs/decisions/005-cnn-human-in-the-loop.md) | CNN human-in-the-loop |
+| [006](docs/decisions/006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
+
+Full index: [`docs/decisions/README.md`](docs/decisions/README.md).
 
 ## What this repo does not do
 
@@ -235,9 +257,9 @@ More detail: [`docs/integration.md`](docs/integration.md).
 
 Keep this repo lightweight. Only stable contracts and documentation belong here.
 
-## Scaffold status
+## Contract status
 
-Contract files under `openapi/`, `constants/`, `schemas/`, and `packages/` are the starting **v0.1.0** surface. Treat breaking edits as versioned PRs. Collaboration rules: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Contract files under `openapi/`, `constants/`, `schemas/`, and `packages/` are the **v0.1.0** surface, plus RDHS constants/`RdhsCode` for ML weekly panels. Treat breaking edits as versioned PRs. Collaboration rules: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Team ownership
 

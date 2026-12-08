@@ -9,3 +9,4 @@ Short, dated decisions for the multi-repo system. Prefer this format: Context â†
 | [003](003-production-data-ingestion.md) | Production data ingestion for dengue-ml (cron / S3) |
 | [004](004-supervised-retraining-not-rl.md) | Continuous improvement via supervised retraining (not RL) |
 | [005](005-cnn-human-in-the-loop.md) | Human-in-the-loop for CNN habitat detection |
+| [006](006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |

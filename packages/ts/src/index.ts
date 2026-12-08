@@ -29,6 +29,38 @@ export const DISTRICT_CODES = [
 
 export type DistrictCode = (typeof DISTRICT_CODES)[number];
 
+/** RDHS reporting units — keep in sync with constants/rdhs.json (includes Kalmunai). */
+export const RDHS_CODES = [
+  "COL",
+  "GAM",
+  "KAL",
+  "KAN",
+  "MAT",
+  "NUE",
+  "GAL",
+  "MTR",
+  "HAM",
+  "JAF",
+  "KIL",
+  "MAN",
+  "VAV",
+  "MUL",
+  "BAT",
+  "AMP",
+  "KLM",
+  "TRI",
+  "KUR",
+  "PUT",
+  "ANU",
+  "POL",
+  "BAD",
+  "MON",
+  "RAT",
+  "KEG",
+] as const;
+
+export type RdhsCode = (typeof RDHS_CODES)[number];
+
 export const REPORT_STATUSES = [
   "submitted",
   "queued",

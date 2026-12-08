@@ -28,6 +28,36 @@ DISTRICT_CODES = (
     "KEG",
 )
 
+# RDHS reporting units — keep in sync with constants/rdhs.json (includes Kalmunai).
+RDHS_CODES = (
+    "COL",
+    "GAM",
+    "KAL",
+    "KAN",
+    "MAT",
+    "NUE",
+    "GAL",
+    "MTR",
+    "HAM",
+    "JAF",
+    "KIL",
+    "MAN",
+    "VAV",
+    "MUL",
+    "BAT",
+    "AMP",
+    "KLM",
+    "TRI",
+    "KUR",
+    "PUT",
+    "ANU",
+    "POL",
+    "BAD",
+    "MON",
+    "RAT",
+    "KEG",
+)
+
 REPORT_STATUSES = (
     "submitted",
     "queued",

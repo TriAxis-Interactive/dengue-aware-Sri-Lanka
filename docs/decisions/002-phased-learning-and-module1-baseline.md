@@ -40,12 +40,14 @@ Everything in this system is new learning for ashmax77. We need a delivery order
 
 ## Consequences
 
-- Next implementation work starts in **`dengue-ml`** (inspect/clean weekly cases), not OpenAPI churn.  
-- Weather (e.g. NASA POWER) is planned but **deferred** until baseline metrics exist.  
+- Phase 1 started in **`dengue-ml`** (inspect/clean weekly cases), not OpenAPI churn.
+- Module 1 closed with **naïve** as case-only MAE champion; weather work proceeded under the same validation protocol.
+- Module 2 outcomes (NASA POWER weather, `hybrid_h1_naive` champion): [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md).
 - Candidate sources to verify before production use: Epidemiology Unit WER, NDCU, denguedatahub, NASA POWER (coverage, definitions, licensing).
 
 ## Related
 
 - Agent location: [`001-agent-orchestrator-location.md`](001-agent-orchestrator-location.md)
 - Phase 1 weekly panel / RDHS: [`006-weekly-cases-rdhs-panel.md`](006-weekly-cases-rdhs-panel.md)
+- Module 2 weather / hybrid champion: [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md)
 - Architecture: [`../architecture.md`](../architecture.md)

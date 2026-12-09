@@ -242,13 +242,33 @@ Do **not** treat Kalmunai as a missing district code. It is an RDHS unit only. D
 |----|--------|
 | [001](docs/decisions/001-agent-orchestrator-location.md) | Multilingual Agent Orchestrator location |
 | [002](docs/decisions/002-phased-learning-and-module1-baseline.md) | Phased learning + Module 1 baseline-first |
-| — | Module 1 case-only results (naïve MAE champion + plots) live in [`dengue-ml` README](https://github.com/TriAxis-Interactive/dengue-ml#module-1-verdict) — refresh when later models beat that bar |
 | [003](docs/decisions/003-production-data-ingestion.md) | Production ML ingestion (cron / S3) |
 | [004](docs/decisions/004-supervised-retraining-not-rl.md) | Supervised retraining (not RL) |
 | [005](docs/decisions/005-cnn-human-in-the-loop.md) | CNN human-in-the-loop |
 | [006](docs/decisions/006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
+| [007](docs/decisions/007-module2-weather-hybrid-champion.md) | Module 2 weather; `hybrid_h1_naive` beats naïve MAE (small, h=1-led) |
 
 Full index: [`docs/decisions/README.md`](docs/decisions/README.md).
+
+### Forecasting results (plot evidence in `dengue-ml`)
+
+Phase 1 Modules 1–2 closed under the same rolling-origin protocol (`min_train=104`, `horizon=4`, `step=13`). Figures are hosted in [`dengue-ml`](https://github.com/TriAxis-Interactive/dengue-ml) (this repo stays contract-only). Refresh when a later model beats the Module 2 bar. Decision: [ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md).
+
+**Module 1 — case-only:** naïve wins block MAE ([section](https://github.com/TriAxis-Interactive/dengue-ml#module-1-verdict)).
+
+![Module 1 block MAE](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module1_mae_by_model.png)
+
+![Module 1 MAE by horizon](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module1_mae_by_horizon.png)
+
+**Module 2 — weather:** `hybrid_h1_naive` beats naïve MAE slightly; full-horizon weather LightGBM does not ([section](https://github.com/TriAxis-Interactive/dengue-ml#module-2-weather-covariates)).
+
+![Module 2 block MAE](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_mae_by_model.png)
+
+![Module 2 MAE by horizon](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_mae_by_horizon.png)
+
+![Module 2 high-volume MAE by horizon](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_mae_high_volume_by_horizon.png)
+
+![COL hybrid point forecasts](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_point_forecasts_COL.png)
 
 ## What this repo does not do
 

@@ -28,9 +28,9 @@ Phase 1 in `dengue-ml` (ADR 002) loads Sri Lanka weekly dengue cases, explores t
 
 ## Consequences
 
-- Module 1 baselines should key panels and metrics by **`rdhs_code`** (26 series).
+- Module 1 / 2 baselines and weather joins key panels by **`rdhs_code`** (26 series).
 - Admin-district maps and API `districtCode` stay on the 25-list until explicitly revised.
-- Next modeling work: case-only baselines with rolling-origin validation (ADR 002); weather still deferred.
+- Module 1–2 forecasting research is closed; weather hybrid champion recorded in [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md). Next `dengue-ml` focus: forecast export (ADR 003).
 
 ## Related
 

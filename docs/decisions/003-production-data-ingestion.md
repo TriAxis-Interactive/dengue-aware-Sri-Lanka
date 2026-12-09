@@ -12,14 +12,14 @@ In production, `dengue-ml` must receive new forecasting inputs and citizen photo
 
 | Pipeline | Input | Trigger | Frequency | Output | Delivery to admin web |
 |----------|-------|---------|-----------|--------|------------------------|
-| Forecasting | Weekly dengue incident reports (+ lagged weather later) | Scheduled cron / task | Weekly | District forecasts (1/2/4 weeks), intervals, model version, timestamp | Via `dengue-backend` |
+| Forecasting | Weekly dengue incident reports + lagged weather (NASA POWER; ADR 007) | Scheduled cron / task | Weekly | District forecasts (1/2/4 weeks; horizon-aware hybrid), intervals, model version, timestamp | Via `dengue-backend` |
 | CNN habitat detection | Citizen photos in S3 | Scheduled cron (event-driven later if needed) | Daily bulk | Per-image results (potential habitat, confidence, boxes if detection) | Via `dengue-backend` |
 
 ### Forecasting (weekly)
 
 1. Cron runs a script in/alongside `dengue-ml`.
-2. Fetch latest weekly case data (and lagged weather when enabled).
-3. Run already-trained forecasting models.
+2. Fetch latest weekly case data and leak-free lagged weather.
+3. Run the Module 2 champion path (`hybrid_h1_naive`: ML at h=1, naïve at h≥2) or a registered successor that still beats naïve on the agreed protocol (ADR 007).
 4. Write **results only** for the backend (DB, S3 results prefix, or API to backend).
 5. Backend serves forecasts to `dengue-web`.
 

@@ -242,6 +242,7 @@ Do **not** treat Kalmunai as a missing district code. It is an RDHS unit only. D
 |----|--------|
 | [001](docs/decisions/001-agent-orchestrator-location.md) | Multilingual Agent Orchestrator location |
 | [002](docs/decisions/002-phased-learning-and-module1-baseline.md) | Phased learning + Module 1 baseline-first |
+| — | Module 1 case-only results (naïve MAE champion + plots) live in [`dengue-ml` README](https://github.com/TriAxis-Interactive/dengue-ml#module-1-verdict) — refresh when later models beat that bar |
 | [003](docs/decisions/003-production-data-ingestion.md) | Production ML ingestion (cron / S3) |
 | [004](docs/decisions/004-supervised-retraining-not-rl.md) | Supervised retraining (not RL) |
 | [005](docs/decisions/005-cnn-human-in-the-loop.md) | CNN human-in-the-loop |

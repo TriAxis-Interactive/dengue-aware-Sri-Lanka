@@ -158,7 +158,7 @@ flowchart LR
 
 ## How forecasting performs
 
-Forecast research and plots live in [`dengue-ml`](https://github.com/TriAxis-Interactive/dengue-ml) (this repo stays contract-only). Decision: [ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md).
+Forecast research lives in [`dengue-ml`](https://github.com/TriAxis-Interactive/dengue-ml). Plot PNGs below are mirrored under [`docs/assets/forecast/`](docs/assets/forecast/) so they render here even though `dengue-ml` is private (raw GitHub URLs to private repos do not load in READMEs). Decision: [ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md).
 
 ### Production forecast rule
 
@@ -180,19 +180,19 @@ COVID-era years **2020–2022** are excluded from LightGBM training (reporting n
 
 ### Case-only baselines (naïve wins)
 
-![Case-only block MAE](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module1_mae_by_model.png)
+![Case-only block MAE](docs/assets/forecast/module1_mae_by_model.png)
 
-![Case-only MAE by horizon](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module1_mae_by_horizon.png)
+![Case-only MAE by horizon](docs/assets/forecast/module1_mae_by_horizon.png)
 
 ### Weather + hybrid (production champion)
 
-![Weather hybrid block MAE](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_mae_by_model.png)
+![Weather hybrid block MAE](docs/assets/forecast/module2_mae_by_model.png)
 
-![Weather hybrid MAE by horizon](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_mae_by_horizon.png)
+![Weather hybrid MAE by horizon](docs/assets/forecast/module2_mae_by_horizon.png)
 
-![High-volume RDHS MAE by horizon](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_mae_high_volume_by_horizon.png)
+![High-volume RDHS MAE by horizon](docs/assets/forecast/module2_mae_high_volume_by_horizon.png)
 
-![COL hybrid vs naïve / weather LightGBM](https://raw.githubusercontent.com/TriAxis-Interactive/dengue-ml/main/data/sample/module2_point_forecasts_COL.png)
+![COL hybrid vs naïve / weather LightGBM](docs/assets/forecast/module2_point_forecasts_COL.png)
 
 ### CNN habitat scoring (summary)
 

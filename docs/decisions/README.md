@@ -11,3 +11,4 @@ Short, dated decisions for the multi-repo system. Prefer this format: Context â†
 | [005](005-cnn-human-in-the-loop.md) | Human-in-the-loop for CNN habitat detection |
 | [006](006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
 | [007](007-module2-weather-hybrid-champion.md) | Module 2 weather covariates; `hybrid_h1_naive` MAE champion |
+| [008](008-lock-openapi-v0.1.0-web-aligns.md) | Lock OpenAPI `v0.1.0`; web aligns to contract (no mock-route promotion) |

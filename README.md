@@ -247,6 +247,7 @@ Do **not** treat Kalmunai as a missing district code. It is an RDHS unit only. D
 | [005](docs/decisions/005-cnn-human-in-the-loop.md) | CNN human-in-the-loop |
 | [006](docs/decisions/006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
 | [007](docs/decisions/007-module2-weather-hybrid-champion.md) | Module 2 weather; `hybrid_h1_naive` beats naïve MAE (small, h=1-led) |
+| [008](docs/decisions/008-lock-openapi-v0.1.0-web-aligns.md) | Lock OpenAPI `v0.1.0`; web aligns to contract |
 
 Full index: [`docs/decisions/README.md`](docs/decisions/README.md).
 
@@ -292,4 +293,7 @@ Contract files under `openapi/`, `constants/`, `schemas/`, and `packages/` are t
 
 ## Pinned contract
 
-Consumers should pin **`v0.1.0`** (or newer tagged release) — not floating `main`.
+**Tagged release:** git tag **`v0.1.0`** on this repo (ADR 008). Consumers must pin that tag (or a newer tagged release) — not floating `main`.
+
+Repo: https://github.com/TriAxis-Interactive/dengue-aware-Sri-Lanka  
+Tag: `v0.1.0` → `openapi/openapi.yaml` `info.version: 0.1.0`

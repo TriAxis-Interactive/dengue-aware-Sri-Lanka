@@ -12,3 +12,6 @@ Short, dated decisions for the multi-repo system. Prefer this format: Context �
 | [006](006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
 | [007](007-module2-weather-hybrid-champion.md) | Module 2 weather covariates; `hybrid_h1_naive` MAE champion |
 | [008](008-lock-openapi-v0.1.0-web-aligns.md) | Lock OpenAPI `v0.1.0`; web aligns to contract (no mock-route promotion) |
+| [009](009-walk-forward-holdout-protocol.md) | Walk-forward holdout (train ≤2026w37; reveal 38–51; direct 4-week-ahead) |
+| [010](010-forecast-metrics-and-model-zoo.md) | Forecast metrics suite (MAE/MSE/RMSE/RMSLE/R²) and multi-model zoo |
+| [011](011-production-actuals-feedback.md) | Production actuals via `ActualsSource` (CSV drop first) + predicted-vs-actual feedback |

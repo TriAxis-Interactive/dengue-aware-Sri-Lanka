@@ -30,10 +30,12 @@ Phase 1 in `dengue-ml` (ADR 002) loads Sri Lanka weekly dengue cases, explores t
 
 - Module 1 / 2 baselines and weather joins key panels by **`rdhs_code`** (26 series).
 - Admin-district maps and API `districtCode` stay on the 25-list until explicitly revised.
-- Module 1–2 forecasting research is closed; weather hybrid champion recorded in [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md). Next `dengue-ml` focus: forecast export (ADR 003).
+- Modules 1–2 rolling-origin champion remains [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md). Forecast export continues (ADR 003); next accuracy selection uses walk-forward ([ADR 009](009-walk-forward-holdout-protocol.md)).
 
 ## Related
 
 - [`002-phased-learning-and-module1-baseline.md`](002-phased-learning-and-module1-baseline.md)
+- [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md)
+- [`009-walk-forward-holdout-protocol.md`](009-walk-forward-holdout-protocol.md)
 - [`../architecture.md`](../architecture.md)
 - `constants/rdhs.json`, `constants/districts.json`

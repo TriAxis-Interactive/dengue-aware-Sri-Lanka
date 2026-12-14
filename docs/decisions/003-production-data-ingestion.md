@@ -18,9 +18,9 @@ In production, `dengue-ml` must receive new forecasting inputs and citizen photo
 ### Forecasting (weekly)
 
 1. Cron runs a script in/alongside `dengue-ml`.
-2. Fetch latest weekly case data and leak-free lagged weather.
-3. Run the Module 2 champion path (`hybrid_h1_naive`: ML at h=1, naïve at h≥2) or a registered successor that still beats naïve on the agreed protocol (ADR 007).
-4. Write **results only** for the backend (DB, S3 results prefix, or API to backend).
+2. Fetch latest weekly case data via `ActualsSource` (CSV drop v1; scrape later — ADR 011) and leak-free lagged weather.
+3. Run the Module 2 champion path (`hybrid_h1_naive`: ML at h=1, naïve at h≥2) or a registered successor that beats it on the **walk-forward** protocol (ADR 009 / 010); until then ADR 007 remains the export default.
+4. Write **results only** for the backend (DB, S3 results prefix, or API to backend); retain issued forecasts for predicted-vs-actual feedback (ADR 011).
 5. Backend serves forecasts to `dengue-web`.
 
 ### CNN (daily bulk)
@@ -54,3 +54,5 @@ Same pipeline code with different config (bucket/prefix, schedule, credentials).
 - Phased learning: [`002-phased-learning-and-module1-baseline.md`](002-phased-learning-and-module1-baseline.md)
 - Retraining: [`004-supervised-retraining-not-rl.md`](004-supervised-retraining-not-rl.md)
 - HITL labels: [`005-cnn-human-in-the-loop.md`](005-cnn-human-in-the-loop.md)
+- Module 2 champion: [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md)
+- Walk-forward / zoo / actuals: [`009`](009-walk-forward-holdout-protocol.md) · [`010`](010-forecast-metrics-and-model-zoo.md) · [`011`](011-production-actuals-feedback.md)

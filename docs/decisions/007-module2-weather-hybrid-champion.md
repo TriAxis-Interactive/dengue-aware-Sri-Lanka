@@ -54,13 +54,17 @@ Module 1 contrast (naïve case-only champion): [dengue-ml Module 1](https://gith
 
 ## Consequences
 
-- Phase 1 **forecast research** (Modules 1–2) is closed; next `dengue-ml` work is **forecast export / backend handoff** (ADR 003), optionally with horizon-aware intervals.
+- Modules 1–2 **rolling-origin** research remains the published baseline that justified shipping `hybrid_h1_naive`.
+- **Forecast export / backend handoff** continues (ADR 003), optionally with horizon-aware intervals.
+- **Next accuracy selection** uses the walk-forward holdout protocol and model zoo ([ADR 009](009-walk-forward-holdout-protocol.md), [ADR 010](010-forecast-metrics-and-model-zoo.md)); replace export only when a candidate beats this champion under that protocol.
+- Production weekly actuals and predicted-vs-actual feedback: [ADR 011](011-production-actuals-feedback.md).
 - Shared geography stays RDHS for panels (ADR 006); product `districtCode` (25) unchanged until a later ADR.
-- Refresh the shared README pointer when a later module beats `hybrid_h1_naive` on block MAE.
+- Refresh the shared README pointer when a later module beats `hybrid_h1_naive` on the agreed promotion protocol.
 
 ## Related
 
 - Phased learning / baselines: [`002-phased-learning-and-module1-baseline.md`](002-phased-learning-and-module1-baseline.md)
 - Production ingestion / export: [`003-production-data-ingestion.md`](003-production-data-ingestion.md)
 - RDHS panel: [`006-weekly-cases-rdhs-panel.md`](006-weekly-cases-rdhs-panel.md)
+- Walk-forward / zoo / actuals: [`009`](009-walk-forward-holdout-protocol.md) · [`010`](010-forecast-metrics-and-model-zoo.md) · [`011`](011-production-actuals-feedback.md)
 - Results: [`dengue-ml` Module 2](https://github.com/TriAxis-Interactive/dengue-ml#module-2-weather-covariates)

@@ -158,7 +158,7 @@ flowchart LR
 
 ## How forecasting performs
 
-Forecast research lives in [`dengue-ml`](https://github.com/TriAxis-Interactive/dengue-ml). Plot PNGs below are mirrored under [`docs/assets/forecast/`](docs/assets/forecast/) so they render here even though `dengue-ml` is private (raw GitHub URLs to private repos do not load in READMEs). Decision: [ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md).
+Forecast research lives in [`dengue-ml`](https://github.com/TriAxis-Interactive/dengue-ml). Plot PNGs below are mirrored under [`docs/assets/forecast/`](docs/assets/forecast/) so they render here even though `dengue-ml` is private (raw GitHub URLs to private repos do not load in READMEs). Shipped champion: [ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md). **Next selection** uses walk-forward holdout + multi-metric zoo ([ADR 009](docs/decisions/009-walk-forward-holdout-protocol.md), [ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)); weekly actuals feedback: [ADR 011](docs/decisions/011-production-actuals-feedback.md).
 
 ### Production forecast rule
 
@@ -214,11 +214,14 @@ Labels: `breeding_likely` · `breeding_unlikely` · `uncertain` (OpenAPI `CnnLab
 
 | Rule | Detail |
 |------|--------|
-| Protocol | Rolling-origin: `min_train=104` weeks, `horizon=4`, `step=13` |
-| Primary metric | **MAE** (mean absolute error) — lower is better |
-| Also reported | RMSE, MASE |
-| Promotion bar | A candidate must **beat naïve MAE** under that protocol |
-| Baselines compared | Naïve, seasonal-naïve, ETS, case-only LightGBM, full-horizon weather LightGBM, hybrid, regime wrapper |
+| Baseline protocol (Modules 1–2) | Rolling-origin: `min_train=104` weeks, `horizon=4`, `step=13` — published MAE narrative for `hybrid_h1_naive` ([ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md)) |
+| Promotion protocol (next) | Walk-forward holdout: train ≤ **2026w37**; reveal **2026w38–51** one week at a time; direct **4-week-ahead** (no recursive rollout) ([ADR 009](docs/decisions/009-walk-forward-holdout-protocol.md)) |
+| Primary metric | **MAE** — lower is better |
+| Also reported (walk-forward) | **MSE, RMSE, RMSLE, R²** (separately; [ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)) |
+| Also reported (Modules 1–2) | RMSE, MASE |
+| Promotion bar | Beat **`hybrid_h1_naive` MAE** under walk-forward before replacing export; Module 1/2 bar was beat naïve under rolling-origin |
+| Model zoo (next) | Naïve, Ridge, LightGBM, XGBoost, CatBoost (+ Δ/hybrid), N-HiTS, DLinear via Nixtla; TFT only if it clears the bar ([ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)) |
+| Production actuals | Closed week only via `ActualsSource` (CSV drop v1) + predicted-vs-actual feedback ([ADR 011](docs/decisions/011-production-actuals-feedback.md)) |
 
 Narratives and tables: [`dengue-ml` README](https://github.com/TriAxis-Interactive/dengue-ml#readme) · notebooks `02_baselines`, `03_weather_covariates`.
 
@@ -310,6 +313,9 @@ Kalmunai is an **RDHS unit**, not a missing district. On forecast export, **KLM 
 | [006](docs/decisions/006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
 | [007](docs/decisions/007-module2-weather-hybrid-champion.md) | Weather hybrid `hybrid_h1_naive` beats naïve MAE |
 | [008](docs/decisions/008-lock-openapi-v0.1.0-web-aligns.md) | Lock OpenAPI `v0.1.0`; web aligns to contract |
+| [009](docs/decisions/009-walk-forward-holdout-protocol.md) | Walk-forward holdout (≤2026w37 train; 38–51 reveal) |
+| [010](docs/decisions/010-forecast-metrics-and-model-zoo.md) | Metrics suite + multi-model zoo (direct multi-horizon) |
+| [011](docs/decisions/011-production-actuals-feedback.md) | `ActualsSource` CSV drop + predicted-vs-actual feedback |
 
 Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Architecture notes: [`docs/architecture.md`](docs/architecture.md).
 

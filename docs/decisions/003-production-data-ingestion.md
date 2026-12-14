@@ -19,7 +19,7 @@ In production, `dengue-ml` must receive new forecasting inputs and citizen photo
 
 1. Cron runs a script in/alongside `dengue-ml`.
 2. Fetch latest weekly case data via `ActualsSource` (CSV drop v1; scrape later — ADR 011) and leak-free lagged weather.
-3. Run the Module 2 champion path (`hybrid_h1_naive`: ML at h=1, naïve at h≥2) or a registered successor that beats it on the **walk-forward** protocol (ADR 009 / 010); until then ADR 007 remains the export default.
+3. Run the Module 2 champion path (`hybrid_h1_naive`: ML at h=1, naïve at h≥2). ADR 007 remains the export default while walk-forward zoo v1 is **cases-only** (ADR 010); replace export only after a later weather-aware (or explicit) registration — not merely because a cases-only model beats naïve.
 4. Write **results only** for the backend (DB, S3 results prefix, or API to backend); retain issued forecasts for predicted-vs-actual feedback (ADR 011).
 5. Backend serves forecasts to `dengue-web`.
 

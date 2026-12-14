@@ -18,7 +18,7 @@ We need a **leak-free, near-term holdout** that (1) mirrors production arrival, 
 
 3. **Reveal loop:** after each origin, reveal the **actual for week *t+1* only**, score available horizons against revealed actuals as they accumulate, then advance the origin. Full automation replays the entire 38–51 CSV; interactive mode reveals one week at a time.
 
-4. **Dual reporting:** keep Module 1/2 **rolling-origin** metrics as the published baseline narrative. **Champion promotion for the next ship** uses this walk-forward protocol (see ADR 010). A candidate must beat `hybrid_h1_naive` under walk-forward before replacing export.
+4. **Dual reporting:** keep Module 1/2 **rolling-origin** metrics as the published baseline narrative. **Walk-forward research selection** uses this protocol with a **cases-only** zoo first (see ADR 010): beat **cases-only naïve** MAE to name a research champion. **Production export stays `hybrid_h1_naive`** until a later weather ablation (or explicit ship decision) under the same protocol — winning the cases-only zoo does not by itself replace export.
 
 5. **Product horizons unchanged:** API/product still expose 1/2/4-week (and internal h=1…4) forecasts; this ADR changes **evaluation and selection**, not OpenAPI.
 
@@ -36,7 +36,7 @@ We need a **leak-free, near-term holdout** that (1) mirrors production arrival, 
 
 - `dengue-ml` must implement a walk-forward runner and leakage asserts before claiming a new forecast champion.
 - Validation CSV for 2026w38–51 is a first-class artifact (dev); production uses per-week actuals via ADR 011.
-- ADR 007’s Module 2 champion claim stays valid under rolling-origin; “research closed / export-only next” is superseded for **accuracy work**—export (ADR 003) continues in parallel, but selection may change after walk-forward.
+- ADR 007’s Module 2 champion claim stays valid under rolling-origin; export (ADR 003) continues to ship `hybrid_h1_naive` while walk-forward accuracy work runs cases-only first (ADR 010).
 - Shared README evaluation section must describe both protocols.
 
 ## Related

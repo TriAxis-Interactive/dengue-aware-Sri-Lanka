@@ -39,6 +39,10 @@ Forecasting in production (ADR 003) publishes district forecasts ahead of time. 
 - ADR 003 forecasting steps still fetch “latest weekly case data”; this ADR specifies **how** those actuals enter and how they close the feedback loop.
 - Aligns cron/retrain story with ADR 004 without requiring RL or online learning.
 
+## Open item
+
+- **Live scrape URL** (and HTML/parser contract) for production actuals is **explicitly TBD**. Keep CSV drop as v1 until a stable source is chosen; then document URL + adapter here or in a follow-up note. Tracked in [`README.md`](README.md) open-items table.
+
 ## Related
 
 - Production ingestion: [`003-production-data-ingestion.md`](003-production-data-ingestion.md)

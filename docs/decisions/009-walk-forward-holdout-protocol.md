@@ -39,6 +39,10 @@ We need a **leak-free, near-term holdout** that (1) mirrors production arrival, 
 - ADR 007’s Module 2 champion claim stays valid under rolling-origin; export (ADR 003) continues to ship `hybrid_h1_naive` while walk-forward accuracy work runs cases-only first (ADR 010).
 - Shared README evaluation section must describe both protocols.
 
+## Open item
+
+- **Holdout CSV path / filename** for 2026w38–51 is **not decided** yet. Schema must match `weekly_cases_clean.csv`; exact path under `dengue-ml` (e.g. `data/processed/…` vs `data/raw/…`) will be set when walk-forward implementation starts. Tracked in [`README.md`](README.md) open-items table.
+
 ## Related
 
 - Module 2 champion: [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md)

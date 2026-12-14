@@ -2,6 +2,17 @@
 
 Short, dated decisions for the multi-repo system. Prefer this format: Context → Decision → Alternatives → Consequences → Date.
 
+## Working rules and open items (update when ready)
+
+Not full ADRs yet — lock the approach in an ADR or amend the linked one when implementation time comes:
+
+| Item | Status | Where to update |
+|------|--------|-----------------|
+| **Docs before `dengue-ml` code** | Working rule: record forecast protocol/selection decisions in `dengue-shared` ADRs before changing training/eval/export code | This table; reinforce in the relevant ADR when a phase starts |
+| **Holdout CSV path / filename** (2026w38–51) | Artifact not decided — supply schema-compatible file when walk-forward runs | [ADR 009](009-walk-forward-holdout-protocol.md) |
+| **Live scrape URL** for production actuals | Explicitly TBD — CSV drop is v1 | [ADR 011](011-production-actuals-feedback.md) |
+| **Weather ablation how/when** | Deferred by design until cases-only walk-forward champion exists | [ADR 010](010-forecast-metrics-and-model-zoo.md) |
+
 | ID | Title |
 |----|--------|
 | [001](001-agent-orchestrator-location.md) | Multilingual Agent Orchestrator location |

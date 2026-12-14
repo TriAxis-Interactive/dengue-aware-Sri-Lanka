@@ -318,7 +318,7 @@ Kalmunai is an **RDHS unit**, not a missing district. On forecast export, **KLM 
 | [010](docs/decisions/010-forecast-metrics-and-model-zoo.md) | Metrics suite + cases-only multi-model zoo v1 (weather later) |
 | [011](docs/decisions/011-production-actuals-feedback.md) | `ActualsSource` CSV drop + predicted-vs-actual feedback |
 
-Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Architecture notes: [`docs/architecture.md`](docs/architecture.md).
+Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Open items / working rules (holdout path, scrape URL, weather ablation, docs-before-code): same index · Architecture notes: [`docs/architecture.md`](docs/architecture.md).
 
 ---
 

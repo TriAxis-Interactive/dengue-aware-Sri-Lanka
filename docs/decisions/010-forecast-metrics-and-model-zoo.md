@@ -54,6 +54,10 @@ Weather already informs the **shipped** export (`hybrid_h1_naive`, ADR 007). Fol
 - Export path (ADR 003) continues to ship `hybrid_h1_naive` until a later ADR or amendment registers a successor after weather-aware (or explicit) review.
 - Does not change OpenAPI forecast shapes.
 
+## Open item
+
+- **Weather ablation how/when** is **deferred by design** until a cases-only walk-forward champion exists. Detail the feature set, origins, and ship gate in an amendment (or new ADR) at that time — do not invent the procedure here. Tracked in [`README.md`](README.md) open-items table.
+
 ## Related
 
 - Walk-forward protocol: [`009-walk-forward-holdout-protocol.md`](009-walk-forward-holdout-protocol.md)

@@ -12,7 +12,7 @@ info:
     Photos are never exchanged with S3 from clients directly; uploads go through
     the backend. ML receives photo access and returns analysis results through
     the internal endpoints.
-  version: 0.1.1
+  version: 0.1.2
   contact:
     name: TriAxis Interactive
 
@@ -23,6 +23,8 @@ servers:
     description: Local development
 
 tags:
+  - name: auth
+    description: End-user login for web and mobile
   - name: health
     description: Liveness and readiness
   - name: forecasts
@@ -40,6 +42,32 @@ security:
   - bearerAuth: []
 
 paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Log in as a citizen or officer
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: JWT issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
   /health:
     get:
       tags: [health]
@@ -510,6 +538,34 @@ components:
           type: object
           additionalProperties: true
 
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+
+    LoginResponse:
+      type: object
+      required: [accessToken, tokenType, role, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          enum: [Bearer]
+        role:
+          type: string
+          enum: [citizen, officer]
+        expiresIn:
+          type: integer
+          minimum: 1
+          description: Token lifetime in seconds
+
     HealthResponse:
       type: object
       required: [status]
@@ -519,7 +575,7 @@ components:
           enum: [ok, degraded, unavailable]
         version:
           type: string
-          example: "0.1.1"
+          example: "0.1.2"
         time:
           type: string
           format: date-time

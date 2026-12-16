@@ -11,7 +11,7 @@ The platform combines:
 
 This repository does **not** run those apps. It holds the **shared API contract** (OpenAPI, constants, schemas, docs) so every repo stays compatible.
 
-**Pinned contract:** last tagged release [`v0.1.0`](https://github.com/TriAxis-Interactive/dengue-aware-Sri-Lanka/tree/v0.1.0) ([ADR 008](docs/decisions/008-lock-openapi-v0.1.0-web-aligns.md)). OpenAPI on `main` is **`0.1.1`** (HITL + media; [ADR 012](docs/decisions/012-openapi-v0.1.1-hitl-media.md)). Tag `v0.1.1` after merge; until then consumers may pin `v0.1.0` or this bump’s commit SHA.
+**Pinned contract:** OpenAPI on `main` is **`0.1.2`** (login; [ADR 013](docs/decisions/013-openapi-v0.1.2-login.md)). Last tagged HITL/media release is [`v0.1.1`](https://github.com/TriAxis-Interactive/dengue-aware-Sri-Lanka/tree/v0.1.1).
 
 ---
 
@@ -274,7 +274,7 @@ Narratives and tables: [`dengue-ml` README](https://github.com/TriAxis-Interacti
 
 There is **no shared database** across apps. **`dengue-backend` is the system of record** for forecasts, reports, CNN results, and alerts.
 
-1. Pin this contract to tag **`v0.1.1`** once tagged (until then `v0.1.0` or the bump SHA).  
+1. Pin this contract to tag **`v0.1.2`** once tagged (until then `v0.1.1`).  
 2. Call only the **public** backend HTTP API.  
 3. Send `Authorization: Bearer <JWT>` when the backend requires it (`bearerAuth`).  
 4. Set API base URL (e.g. `NEXT_PUBLIC_API_BASE_URL` / `EXPO_PUBLIC_API_BASE_URL`).  
@@ -299,8 +299,8 @@ There is **no shared database** across apps. **`dengue-backend` is the system of
 
 ## Current contract surface
 
-- **Version:** `0.1.1` (`openapi/openapi.yaml` → `info.version`)  
-- **Public:** health, forecasts, reports (incl. photo upload), CNN read, HITL review, media photo bytes, alerts  
+- **Version:** `0.1.2` (`openapi/openapi.yaml` → `info.version`)  
+- **Public:** login, health, forecasts, reports (incl. photo upload), CNN read, HITL review, media photo bytes, alerts  
 - **Internal ML:** pending photos, CNN result batch, forecast batch, HITL review export  
 
 ### Geography codes
@@ -346,6 +346,7 @@ Kalmunai is an **RDHS unit**, not a missing district. On forecast export, **KLM 
 | [010](docs/decisions/010-forecast-metrics-and-model-zoo.md) | Metrics suite + cases-only multi-model zoo v1 (weather later) |
 | [011](docs/decisions/011-production-actuals-feedback.md) | `ActualsSource` CSV drop + predicted-vs-actual feedback |
 | [012](docs/decisions/012-openapi-v0.1.1-hitl-media.md) | OpenAPI `v0.1.1` HITL review + backend media |
+| [013](docs/decisions/013-openapi-v0.1.2-login.md) | OpenAPI `v0.1.2` citizen/officer login |
 
 Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Open items / working rules (holdout path, scrape URL, weather ablation, docs-before-code): same index · Architecture notes: [`docs/architecture.md`](docs/architecture.md).
 
@@ -353,4 +354,4 @@ Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Open items / wo
 
 ## Pinned contract
 
-**Tag `v0.1.0`** remains the historical lock. After **`v0.1.1`** is tagged, pin that tag (or a newer **tagged** release), not floating `main`.
+**Tag `v0.1.0`** remains the historical lock. After **`v0.1.2`** is tagged, pin that tag (or a newer **tagged** release), not floating `main`.

@@ -27,3 +27,4 @@ Not full ADRs yet — lock the approach in an ADR or amend the linked one when i
 | [010](010-forecast-metrics-and-model-zoo.md) | Metrics suite + cases-only multi-model zoo v1 (weather ablation later) |
 | [011](011-production-actuals-feedback.md) | Production actuals via `ActualsSource` (CSV drop first) + predicted-vs-actual feedback |
 | [012](012-openapi-v0.1.1-hitl-media.md) | OpenAPI `v0.1.1` adds HITL review, media photo bytes, `needsReview` / `cnnReview` |
+| [013](013-openapi-v0.1.2-login.md) | OpenAPI `v0.1.2` adds `POST /auth/login` for citizen/officer JWTs |

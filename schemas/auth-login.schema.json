@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dengue-aware.local/schemas/auth-login.schema.json",
+  "title": "LoginResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["accessToken", "tokenType", "role", "expiresIn"],
+  "properties": {
+    "accessToken": { "type": "string", "minLength": 1 },
+    "tokenType": { "type": "string", "enum": ["Bearer"] },
+    "role": { "type": "string", "enum": ["citizen", "officer"] },
+    "expiresIn": { "type": "integer", "minimum": 1 }
+  }
+}

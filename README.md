@@ -64,27 +64,42 @@ This repository does **not** run those apps. It holds the **shared API contract*
 
 ## How the system fits together
 
+This is the **target** architecture: how the segments **should** exchange data. `dengue-backend` is the hub. Apps never call S3 or `dengue-ml`. Photo **bytes** move through the backend; `dengue-ml` receives images from the backend, not by reading S3 itself.
+
 ```mermaid
 flowchart TB
   SHARED["dengue-shared<br/>OpenAPI · constants · schemas"]
 
-  MOBILE["dengue-mobile<br/>Citizen reporting"]
-  WEB["dengue-web<br/>Authority dashboard"]
-  BACKEND["dengue-backend<br/>API · auth · orchestration"]
-  S3["S3<br/>Citizen photos"]
+  CASES["Weekly dengue cases"]
+  WEATHER["Weather"]
+  CRON["Weekly cron job"]
+
   ML["dengue-ml<br/>Forecast + CNN"]
-  SURV["Weekly cases + weather<br/>+ scheduled ML jobs"]
+  BACKEND["dengue-backend<br/>API hub"]
+  S3["S3<br/>Citizen photos"]
+  MOBILE["dengue-mobile"]
+  WEB["dengue-web<br/>Authority dashboard"]
 
   MOBILE -.->|pin contract| SHARED
   WEB -.->|pin contract| SHARED
   BACKEND -.->|implements| SHARED
   ML -.->|pin contract| SHARED
 
-  MOBILE <-->|public HTTP| BACKEND
-  WEB <-->|public HTTP| BACKEND
-  BACKEND <-->|upload · signed URL| S3
-  BACKEND <-->|internal /ml/*| ML
-  SURV -->|train / predict| ML
+  CASES --> CRON
+  WEATHER --> CRON
+  CRON -->|"1 weekly ingest"| ML
+
+  MOBILE -->|"6 photo reports"| BACKEND
+  BACKEND -->|"7 public data"| MOBILE
+
+  BACKEND -->|"5 image POST"| S3
+  S3 -->|"4 image GET"| BACKEND
+
+  BACKEND -->|"2 images one by one"| ML
+  ML -->|"3 forecast + CNN results"| BACKEND
+
+  BACKEND -->|"8 ML results"| WEB
+  WEB -->|"9 ML improvement / HITL"| BACKEND
 
   classDef mobile fill:#CCFBF1,stroke:#0F766E,color:#134E4A,stroke-width:2px
   classDef web fill:#DBEAFE,stroke:#1D4ED8,color:#1E3A8A,stroke-width:2px
@@ -100,8 +115,20 @@ flowchart TB
   class S3 s3
   class ML ml
   class SHARED shared
-  class SURV surv
+  class CASES,WEATHER,CRON surv
 ```
+
+| Step | From | To | Data |
+|-----:|------|----|------|
+| 1 | Weekly cron | `dengue-ml` | Weekly case counts + weather for forecast / CNN jobs |
+| 2 | `dengue-backend` | `dengue-ml` | Citizen photos, **one image at a time** |
+| 3 | `dengue-ml` | `dengue-backend` | Forecast batch + CNN results |
+| 4 | S3 | `dengue-backend` | Photo bytes (GET) |
+| 5 | `dengue-backend` | S3 | Photo bytes (POST) |
+| 6 | `dengue-mobile` | `dengue-backend` | New breeding-site images + report metadata |
+| 7 | `dengue-backend` | `dengue-mobile` | Public report / status data |
+| 8 | `dengue-backend` | `dengue-web` | Forecasts, reports, CNN results |
+| 9 | `dengue-web` | `dengue-backend` | Authority CNN label corrections (HITL) |
 
 ### End-to-end workflows
 
@@ -109,33 +136,30 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  A["dengue-mobile"] --> B["POST /reports"]
-  B --> C["dengue-backend"]
-  C --> D["S3 / upload store"]
-  C --> E["dengue-web GET /reports"]
+  A["dengue-mobile"] -->|"6 POST /reports"| B["dengue-backend"]
+  B -->|"5 image POST"| C["S3"]
+  C -->|"4 image GET"| B
+  B -->|"8 GET /reports"| D["dengue-web"]
 ```
 
 #### 2. CNN breeding-site analysis
 
 ```mermaid
 flowchart LR
-  A["dengue-ml"] --> B["GET /internal/ml/photos/pending"]
-  B --> C["dengue-backend"]
-  A --> D["CNN inference"]
-  D --> E["POST /internal/ml/cnn-results"]
-  E --> C
-  C --> F["dengue-web report CNN"]
+  A["S3"] -->|"4 GET"| B["dengue-backend"]
+  B -->|"2 images one by one"| C["dengue-ml CNN"]
+  C -->|"3 POST /internal/ml/cnn-results"| B
+  B -->|"8 CNN on reports"| D["dengue-web"]
+  D -->|"9 HITL review"| B
 ```
 
 #### 3. Incidence forecasting
 
 ```mermaid
 flowchart LR
-  A["Cases + weather"] --> B["dengue-ml hybrid forecast"]
-  B --> C["POST /internal/ml/forecasts"]
-  C --> D["dengue-backend"]
-  E["dengue-web"] --> F["GET /forecasts"]
-  F --> D
+  A["Weekly cases + weather"] -->|"1 weekly cron"| B["dengue-ml forecast"]
+  B -->|"3 POST /internal/ml/forecasts"| C["dengue-backend"]
+  D["dengue-web"] -->|"8 GET /forecasts"| C
 ```
 
 #### 4. Alerts
@@ -151,6 +175,8 @@ flowchart LR
 
 - Web and mobile talk **only** to `dengue-backend` (public routes).  
 - `dengue-ml` uses **internal** `/internal/ml/*` with service auth.  
+- `dengue-backend` is the **only** service that reads and writes S3 photo bytes.  
+- `dengue-ml` receives photos **from the backend**, one image at a time; it does not fetch S3 or public `photoUrl`s itself.  
 - Nobody calls S3 or ML from the apps directly.  
 - Contract changes start **here**, then backend implements, then web/mobile/ML pin the new tag.
 

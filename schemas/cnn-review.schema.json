@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dengue-aware.local/schemas/cnn-review.schema.json",
+  "title": "CnnLabelReview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reportId", "correctedLabel", "action", "reviewer", "reviewedAt"],
+  "properties": {
+    "reportId": { "type": "string", "format": "uuid" },
+    "correctedLabel": {
+      "type": "string",
+      "enum": ["breeding_likely", "breeding_unlikely", "uncertain", "invalid_image"]
+    },
+    "action": { "type": "string", "enum": ["confirm", "relabel", "drop"] },
+    "notes": { "type": ["string", "null"] },
+    "reviewer": { "type": "string", "minLength": 1 },
+    "reviewedAt": { "type": "string", "format": "date-time" },
+    "modelLabel": {
+      "type": ["string", "null"],
+      "enum": ["breeding_likely", "breeding_unlikely", "uncertain", "invalid_image", null]
+    },
+    "modelConfidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "photoUrl": { "type": ["string", "null"], "format": "uri" }
+  }
+}

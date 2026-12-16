@@ -81,6 +81,10 @@ export const CNN_LABELS = [
 
 export type CnnLabel = (typeof CNN_LABELS)[number];
 
+export const CNN_REVIEW_ACTIONS = ["confirm", "relabel", "drop"] as const;
+
+export type CnnReviewAction = (typeof CNN_REVIEW_ACTIONS)[number];
+
 export const RISK_LEVELS = ["low", "moderate", "high", "very_high"] as const;
 
 export type RiskLevel = (typeof RISK_LEVELS)[number];
@@ -129,6 +133,20 @@ export interface Report {
   createdAt: string;
   updatedAt: string;
   cnn?: CnnAnalysis | null;
+  needsReview?: boolean;
+  cnnReview?: CnnLabelReview | null;
+}
+
+export interface CnnLabelReview {
+  reportId: string;
+  correctedLabel: CnnLabel;
+  action: CnnReviewAction;
+  notes?: string | null;
+  reviewer: string;
+  reviewedAt: string;
+  modelLabel?: CnnLabel | null;
+  modelConfidence?: number | null;
+  photoUrl?: string | null;
 }
 
 export interface CnnAnalysis {

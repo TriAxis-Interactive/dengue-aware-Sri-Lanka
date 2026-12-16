@@ -21,7 +21,7 @@ Everything in this system is new learning for ashmax77. We need a delivery order
 2. **Phase 1 (ashmax77, primarily `dengue-ml`):**
    - Load weekly dengue case data → EDA in a notebook → clean store.  
    - “Historical dashboard” means **notebook / simple EDA views**, not building `dengue-web`.  
-   - Product UI remains **ssg1113** (`dengue-web` / `dengue-mobile`).
+   - Product UI remains `dengue-web` / `dengue-mobile`.
 
 3. **Module 1 modeling order — baseline before weather:**
    - First: case-count features only (lags, calendar, naïve/seasonal baselines, then statistical/boosting with rolling-origin validation).  

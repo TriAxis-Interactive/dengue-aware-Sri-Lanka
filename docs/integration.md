@@ -16,14 +16,15 @@ Pin a **git tag or commit SHA** of `dengue-shared` in each consumer. Do not trac
 | `dengue-mobile` | `dengue-backend` | Public paths (`/reports`, `/alerts`, …) |
 | `dengue-web` | `dengue-backend` | Public paths (`/forecasts`, `/reports`, `/alerts`, …) |
 | `dengue-ml` | `dengue-backend` | Internal paths (`/internal/ml/*`) with service auth |
-| `dengue-backend` | S3 | Photo storage (not part of this OpenAPI file) |
+| web / mobile / ML | `dengue-backend` | `GET /media/reports/{id}/photo` for `photoUrl` bytes |
+| `dengue-backend` | S3 | Photo storage (bucket layout is not part of this OpenAPI file) |
 
 Clients never talk to S3 or `dengue-ml` directly.
 
 ## Suggested update order
 
 1. Change `openapi/openapi.yaml` (+ constants/schemas if enums change).
-2. Tag a release in `dengue-shared` (e.g. `v0.1.0`).
+2. Tag a release in `dengue-shared` (e.g. `v0.1.1`).
 3. Implement and deploy `dengue-backend`.
 4. Bump the pinned version in web/mobile, regenerate clients, ship.
 5. Point `dengue-ml` at the same tag for internal payload shapes.

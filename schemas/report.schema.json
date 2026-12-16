@@ -32,6 +32,13 @@
         { "$ref": "cnn-analysis.schema.json" },
         { "type": "null" }
       ]
+    },
+    "needsReview": { "type": "boolean" },
+    "cnnReview": {
+      "oneOf": [
+        { "$ref": "cnn-review.schema.json" },
+        { "type": "null" }
+      ]
     }
   }
 }

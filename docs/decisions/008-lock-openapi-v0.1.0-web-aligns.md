@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-10
-- **Owner:** ashmax77 (with ssg1113 as consumer)
+- **Owner:** contract + web alignment
 
 ## Context
 
@@ -31,10 +31,15 @@ Two options were considered: promote those shapes into OpenAPI (bump to `v0.1.1`
 ## Consequences
 
 - Consumers pin **`v0.1.0`** of this repo (`dengue-aware-Sri-Lanka` / dengue-shared).
-- Live web work is a client alignment task (ssg1113), not a contract expansion, until a deliberate `v0.1.x` ADR says otherwise.
+- Live web work is a client alignment task, not a contract expansion, until a deliberate `v0.1.x` ADR says otherwise.
 - Backend implements only paths present in the tagged OpenAPI for Phase B forecast + later phases.
+
+## Amendment (2026-12-16)
+
+`v0.1.0` remains the historical lock. HITL review, media photo bytes, `needsReview`, and `cnnReview` are added in OpenAPI **`0.1.1`** ([ADR 012](012-openapi-v0.1.1-hitl-media.md)). Mock-only web routes stay out.
 
 ## Related
 
 - Integration order: [`../integration.md`](../integration.md)
 - Contributing / contract rules: [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md)
+- HITL/media bump: [`012-openapi-v0.1.1-hitl-media.md`](012-openapi-v0.1.1-hitl-media.md)

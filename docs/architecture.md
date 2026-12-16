@@ -13,9 +13,10 @@
 ## Data flows covered by the contract
 
 1. **Citizen report** — mobile `POST /reports` (multipart) → backend stores photo → report listed for web.
-2. **CNN** — ML `GET /internal/ml/photos/pending` → analyzes → `POST /internal/ml/cnn-results` → web/mobile read `GET /reports/{id}/cnn`.
-3. **Forecast** — ML `POST /internal/ml/forecasts` → web `GET /forecasts` / `GET /forecasts/{districtCode}`.
-4. **Alerts** — backend derives or stores alerts → `GET /alerts`.
+2. **CNN** — ML `GET /internal/ml/photos/pending` → downloads `GET /media/reports/{id}/photo` → `POST /internal/ml/cnn-results` → web/mobile read `GET /reports/{id}/cnn`.
+3. **HITL** — web `POST /reports/{id}/cnn-review` → ML `GET /internal/ml/cnn-reviews/export`.
+4. **Forecast** — ML `POST /internal/ml/forecasts` → web `GET /forecasts` / `GET /forecasts/{districtCode}`.
+5. **Alerts** — backend derives or stores alerts → `GET /alerts`.
 
 ## Out of contract
 
@@ -25,12 +26,12 @@ Training code, model weights, notebooks, UI components, S3 bucket layout details
 
 | Repo | Primary owner |
 |------|----------------|
-| `dengue-shared` | ashmax77 (contract PRs); both consume |
-| `dengue-ml` | ashmax77 |
-| `dengue-backend` | Split — see that repo’s README (ashmax77 = `/internal/ml/*`, ssg1113 = public UI APIs) |
-| `dengue-web` | ssg1113 |
-| `dengue-mobile` | ssg1113 |
+| `dengue-shared` | Contract PRs; all consumers pin a tag |
+| `dengue-ml` | Forecast and CNN models |
+| `dengue-backend` | Public UI APIs and `/internal/ml/*` |
+| `dengue-web` | Authority dashboard |
+| `dengue-mobile` | Citizen reporting app |
 
 Full collaboration rules: [`../CONTRIBUTING.md`](../CONTRIBUTING.md). Diagrams and cross-repo data access: [`../README.md`](../README.md).
 
-Decision records: [`decisions/`](decisions/) (through ADR 011: walk-forward holdout, metrics/model zoo, production actuals feedback).
+Decision records: [`decisions/`](decisions/) (through ADR 012: OpenAPI `v0.1.1` HITL + media).

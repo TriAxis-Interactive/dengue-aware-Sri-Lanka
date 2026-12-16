@@ -1,0 +1,8 @@
+{
+  "version": "0.1.1",
+  "cnnReviewActions": [
+    { "code": "confirm", "label": "Confirm", "description": "Authority accepts the model label" },
+    { "code": "relabel", "label": "Relabel", "description": "Authority replaces the model label" },
+    { "code": "drop", "label": "Drop", "description": "Authority excludes the photo from retraining" }
+  ]
+}

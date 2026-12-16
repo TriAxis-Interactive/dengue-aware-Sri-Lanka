@@ -12,7 +12,7 @@ info:
     Photos are never exchanged with S3 from clients directly; uploads go through
     the backend. ML receives photo access and returns analysis results through
     the internal endpoints.
-  version: 0.1.0
+  version: 0.1.1
   contact:
     name: TriAxis Interactive
 
@@ -133,6 +133,11 @@ paths:
           in: query
           schema:
             $ref: "#/components/schemas/ReportStatus"
+        - name: needsReview
+          in: query
+          description: When set, keep reports whose CNN result still needs HITL review
+          schema:
+            type: boolean
         - name: bbox
           in: query
           description: Bounding box as minLon,minLat,maxLon,maxLat
@@ -219,6 +224,67 @@ paths:
           $ref: "#/components/responses/NotFound"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /reports/{reportId}/cnn-review:
+    post:
+      tags: [cnn, reports]
+      summary: Submit HITL CNN label review
+      operationId: submitCnnLabelReview
+      parameters:
+        - $ref: "#/components/parameters/ReportIdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CnnLabelReviewCreate"
+      responses:
+        "201":
+          description: Review stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnnLabelReview"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /media/reports/{reportId}/photo:
+    get:
+      tags: [reports]
+      summary: Serve stored report photo bytes
+      description: |
+        Backend-mediated photo download. `photoUrl` on reports and pending CNN
+        jobs points here. Clients and dengue-ml must not fetch S3 directly.
+      operationId: getReportPhoto
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/ReportIdPath"
+      responses:
+        "200":
+          description: Photo bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "404":
+          $ref: "#/components/responses/NotFound"
         default:
           $ref: "#/components/responses/Error"
 
@@ -318,6 +384,28 @@ paths:
                 $ref: "#/components/schemas/AcceptedResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /internal/ml/cnn-reviews/export:
+    get:
+      tags: [internal-ml]
+      summary: Export HITL CNN reviews for dengue-ml
+      operationId: exportCnnLabelReviews
+      security:
+        - serviceAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PageQuery"
+        - $ref: "#/components/parameters/PageSizeQuery"
+      responses:
+        "200":
+          description: Paginated HITL reviews
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CnnReviewExportResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
         default:
@@ -431,7 +519,7 @@ components:
           enum: [ok, degraded, unavailable]
         version:
           type: string
-          example: "0.1.0"
+          example: "0.1.1"
         time:
           type: string
           format: date-time
@@ -701,6 +789,13 @@ components:
           allOf:
             - $ref: "#/components/schemas/CnnAnalysis"
           nullable: true
+        needsReview:
+          type: boolean
+          description: True when CNN exists, is unreviewed, and is uncertain or low-confidence
+        cnnReview:
+          allOf:
+            - $ref: "#/components/schemas/CnnLabelReview"
+          nullable: true
 
     ReportListResponse:
       type: object
@@ -765,7 +860,7 @@ components:
         photoUrl:
           type: string
           format: uri
-          description: Time-limited access URL for ML to download the image
+          description: Backend media URL for ML to download the image (`GET /media/reports/{reportId}/photo`)
         districtCode:
           $ref: "#/components/schemas/DistrictCode"
         createdAt:
@@ -823,5 +918,71 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Alert"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    CnnReviewAction:
+      type: string
+      enum: [confirm, relabel, drop]
+
+    CnnLabelReviewCreate:
+      type: object
+      required: [correctedLabel]
+      properties:
+        correctedLabel:
+          $ref: "#/components/schemas/CnnLabel"
+        action:
+          $ref: "#/components/schemas/CnnReviewAction"
+        notes:
+          type: string
+          nullable: true
+        reviewer:
+          type: string
+          minLength: 1
+          default: authority
+
+    CnnLabelReview:
+      type: object
+      required: [reportId, correctedLabel, action, reviewer, reviewedAt]
+      properties:
+        reportId:
+          type: string
+          format: uuid
+        correctedLabel:
+          $ref: "#/components/schemas/CnnLabel"
+        action:
+          $ref: "#/components/schemas/CnnReviewAction"
+        notes:
+          type: string
+          nullable: true
+        reviewer:
+          type: string
+        reviewedAt:
+          type: string
+          format: date-time
+        modelLabel:
+          allOf:
+            - $ref: "#/components/schemas/CnnLabel"
+          nullable: true
+        modelConfidence:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          nullable: true
+        photoUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Backend media URL copied from the report at review time
+
+    CnnReviewExportResponse:
+      type: object
+      required: [items, pagination]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CnnLabelReview"
         pagination:
           $ref: "#/components/schemas/Pagination"

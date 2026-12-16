@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-07
-- **Owner:** ashmax77 (ML + label storage path); ssg1113 (admin review UI)
+- **Owner:** ML + label storage path; admin review UI
 
 ## Context
 
@@ -38,8 +38,8 @@ Image, model prediction + confidence, correct-label control, optional notes. Not
 
 ## Consequences
 
-- Public API / schemas may later need fields for review status and corrected labels (contract change when implemented — bump OpenAPI then).
-- ashmax77 owns fine-tune data pull and training; ssg1113 owns review UX on public backend paths.
+- Public API / schemas may later need fields for review status and corrected labels (contract change when implemented — bump OpenAPI then). OpenAPI `0.1.1` adds those fields and paths ([ADR 012](012-openapi-v0.1.1-hitl-media.md)).
+- Fine-tune data pull and training stay in `dengue-ml`; review UX uses public backend paths.
 - Aligns with supervised retraining (ADR 004), not RL.
 
 ## Related

@@ -77,3 +77,5 @@ CNN_LABELS = (
 RISK_LEVELS = ("low", "moderate", "high", "very_high")
 
 ALERT_LEVELS = ("info", "watch", "warning", "critical")
+
+CNN_REVIEW_ACTIONS = ("confirm", "relabel", "drop")

@@ -78,4 +78,6 @@ RISK_LEVELS = ("low", "moderate", "high", "very_high")
 
 ALERT_LEVELS = ("info", "watch", "warning", "critical")
 
+ALERT_STATUSES = ("active", "acknowledged", "resolved")
+
 CNN_REVIEW_ACTIONS = ("confirm", "relabel", "drop")

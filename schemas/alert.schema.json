@@ -4,7 +4,7 @@
   "title": "Alert",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "level", "title", "message", "createdAt"],
+  "required": ["id", "level", "title", "message", "createdAt", "status"],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
     "level": {
@@ -16,6 +16,12 @@
     "message": { "type": "string", "minLength": 1 },
     "relatedReportId": { "type": ["string", "null"], "format": "uuid" },
     "createdAt": { "type": "string", "format": "date-time" },
-    "expiresAt": { "type": ["string", "null"], "format": "date-time" }
+    "expiresAt": { "type": ["string", "null"], "format": "date-time" },
+    "status": {
+      "type": "string",
+      "enum": ["active", "acknowledged", "resolved"]
+    },
+    "acknowledgedAt": { "type": ["string", "null"], "format": "date-time" },
+    "resolvedAt": { "type": ["string", "null"], "format": "date-time" }
   }
 }

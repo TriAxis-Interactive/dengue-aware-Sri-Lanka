@@ -93,6 +93,10 @@ export const ALERT_LEVELS = ["info", "watch", "warning", "critical"] as const;
 
 export type AlertLevel = (typeof ALERT_LEVELS)[number];
 
+export const ALERT_STATUSES = ["active", "acknowledged", "resolved"] as const;
+
+export type AlertStatus = (typeof ALERT_STATUSES)[number];
+
 export interface GeoPoint {
   latitude: number;
   longitude: number;
@@ -108,6 +112,9 @@ export interface Alert {
   relatedReportId?: string | null;
   createdAt: string;
   expiresAt?: string | null;
+  status: AlertStatus;
+  acknowledgedAt?: string | null;
+  resolvedAt?: string | null;
 }
 
 export interface Forecast {

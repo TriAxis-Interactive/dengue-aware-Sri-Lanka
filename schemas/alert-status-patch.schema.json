@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dengue-aware.local/schemas/alert-status-patch.schema.json",
+  "title": "AlertStatusPatch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["active", "acknowledged", "resolved"]
+    }
+  }
+}

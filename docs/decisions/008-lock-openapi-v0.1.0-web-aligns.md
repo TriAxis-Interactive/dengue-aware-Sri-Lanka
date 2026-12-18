@@ -38,6 +38,10 @@ Two options were considered: promote those shapes into OpenAPI (bump to `v0.1.1`
 
 `v0.1.0` remains the historical lock. HITL review, media photo bytes, `needsReview`, and `cnnReview` are added in OpenAPI **`0.1.1`** ([ADR 012](012-openapi-v0.1.1-hitl-media.md)). Mock-only web routes stay out.
 
+## Amendment (2026-12-18)
+
+OpenAPI **`0.1.3`** ([ADR 014](014-openapi-v0.1.3-triage.md)) adds officer report/alert status PATCH and alert triage fields. Mock `GET /maps/breeding-areas` stays out; live breeding maps use `GET /reports`.
+
 ## Related
 
 - Integration order: [`../integration.md`](../integration.md)

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dengue-aware.local/schemas/report-status-patch.schema.json",
+  "title": "ReportStatusPatch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["analyzing", "analyzed", "rejected", "closed"]
+    }
+  }
+}

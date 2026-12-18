@@ -24,7 +24,7 @@ Clients never talk to S3 or `dengue-ml` directly.
 ## Suggested update order
 
 1. Change `openapi/openapi.yaml` (+ constants/schemas if enums change).
-2. Tag a release in `dengue-shared` (e.g. `v0.1.2`).
+2. Tag a release in `dengue-shared` (e.g. `v0.1.3`).
 3. Implement and deploy `dengue-backend`.
 4. Bump the pinned version in web/mobile, regenerate clients, ship.
 5. Point `dengue-ml` at the same tag for internal payload shapes.

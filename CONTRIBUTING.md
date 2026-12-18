@@ -22,7 +22,7 @@ Application repos are past empty scaffolds. Keep shapes aligned with `openapi/op
 - Do **not** delete the folder tree to “clean up.”
 - Do **not** rewrite OpenAPI casually to match a UI mock.
 - Implement behind your ownership lines.
-- Current OpenAPI on `main` is **`0.1.2`** ([ADR 013](docs/decisions/013-openapi-v0.1.2-login.md)). Pin tag **`v0.1.2`** (or `v0.1.1` only for HITL/media without login). Do not float on `main` for long.
+- Current OpenAPI on `main` is **`0.1.3`** ([ADR 014](docs/decisions/014-openapi-v0.1.3-triage.md)). After tag `v0.1.3`, consumers pin that tag (or `v0.1.2` only for login without triage). Do not float on `main` for long.
 
 ## Before you start coding in a consumer repo
 

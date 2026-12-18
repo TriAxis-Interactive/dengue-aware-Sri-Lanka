@@ -11,7 +11,7 @@ The platform combines:
 
 This repository does **not** run those apps. It holds the **shared API contract** (OpenAPI, constants, schemas, docs) so every repo stays compatible.
 
-**Pinned contract:** OpenAPI on `main` is **`0.1.2`** (login; [ADR 013](docs/decisions/013-openapi-v0.1.2-login.md)). Last tagged HITL/media release is [`v0.1.1`](https://github.com/TriAxis-Interactive/dengue-aware-Sri-Lanka/tree/v0.1.1).
+**Pinned contract:** git tag [`v0.1.2`](https://github.com/TriAxis-Interactive/dengue-aware-Sri-Lanka/tree/v0.1.2) ([ADR 013](docs/decisions/013-openapi-v0.1.2-login.md)). Earlier HITL/media lock: [`v0.1.1`](https://github.com/TriAxis-Interactive/dengue-aware-Sri-Lanka/tree/v0.1.1).
 
 ---
 
@@ -274,7 +274,7 @@ Narratives and tables: [`dengue-ml` README](https://github.com/TriAxis-Interacti
 
 There is **no shared database** across apps. **`dengue-backend` is the system of record** for forecasts, reports, CNN results, and alerts.
 
-1. Pin this contract to tag **`v0.1.2`** once tagged (until then `v0.1.1`).  
+1. Pin this contract to tag **`v0.1.2`**.  
 2. Call only the **public** backend HTTP API.  
 3. Send `Authorization: Bearer <JWT>` when the backend requires it (`bearerAuth`).  
 4. Set API base URL (e.g. `NEXT_PUBLIC_API_BASE_URL` / `EXPO_PUBLIC_API_BASE_URL`).  
@@ -354,4 +354,4 @@ Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Open items / wo
 
 ## Pinned contract
 
-**Tag `v0.1.0`** remains the historical lock. After **`v0.1.2`** is tagged, pin that tag (or a newer **tagged** release), not floating `main`.
+**Tag `v0.1.0`** remains the historical lock. Prefer pin **`v0.1.2`** (or a newer **tagged** release), not floating `main`.

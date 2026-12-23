@@ -4,6 +4,7 @@
 - **Date:** 2026-12-14
 - **Owner:** ashmax77
 - **Amended:** 2026-12-14 — cases-only zoo v1; weather deferred (option 1)
+- **Amended:** 2026-12-22 — next-week research bar, paired weather comparison and explicit promotion.
 
 ## Context
 
@@ -13,7 +14,7 @@ Weather already informs the **shipped** export (`hybrid_h1_naive`, ADR 007). Fol
 
 ## Decision
 
-1. **Metrics reported separately** on the walk-forward protocol: **MAE, MSE, RMSE, RMSLE, R²**. Do not collapse them into one blended score unless a later ADR defines weights. MAE remains the primary **research promotion** headline for the zoo; the others are required for narrative and failure analysis.
+1. **Next-week MAE is primary.** Report weeks 2–4 separately as secondary horizons, plus MSE, RMSE, RMSLE, R², coverage and errors by week, RDHS and horizon. Report uncertainty across the 13 target weeks of 2026 W38–50, not as if 338 RDHS pairs were independent weeks. Label the result as cross-series: training uses the local panel and scoring uses NDCU suspected cases. Keep fixed-cutoff and deadline replay results separate (ADR 009).
 
 2. **Direct multi-horizon only** for candidates in the zoo: predict h=1…4 without recursive chaining. Aligns with ADR 009 and product horizons.
 
@@ -24,12 +25,12 @@ Weather already informs the **shipped** export (`hybrid_h1_naive`, ADR 007). Fol
    - **NeuralForecast** for N-HiTS and DLinear
    - **TFT** (or similar heavy seq2seq) only if it **clears** the cases-only naïve bar under ADR 009; otherwise defer (cost and sticky-series risk)
 
-5. **Minimum zoo (cases-only):** Naïve; Ridge; LightGBM; XGBoost; CatBoost; Δ-target and/or cases-only hybrid variants as needed; N-HiTS; DLinear. Keep Module 1/2 rolling-origin numbers and shipped `hybrid_h1_naive` for continuity — not as the v1 walk-forward promotion bar.
+5. **Seven cases-only models:** naïve (last-observed persistence), Ridge, LightGBM, XGBoost, CatBoost, N-HiTS and DLinear. Record settings and seeds. Use identical eligible observations and origins, with no future covariates. Evaluate `hybrid_h1_naive` separately as the production reference under the same deadlines.
 
 6. **Promotion / export rules (option 1):**
-   - **Walk-forward research bar (v1):** a cases-only candidate must beat **cases-only naïve MAE** under ADR 009 to be named the cases-only walk-forward champion.
-   - **Export stays `hybrid_h1_naive`** until a later, explicit decision. Beating naïve (or winning the cases-only zoo) does **not** by itself replace production export.
-   - **Later weather ablation:** under the same walk-forward protocol, add leak-free weather features and require beating the **cases-only walk-forward champion** MAE to claim a weather effect / consider export change. That round may also compare against shipped hybrid for ops narrative.
+   - **Research:** require strictly lower next-week MAE than persistence on the complete fixed benchmark. No winner on partial coverage or a tie with persistence.
+   - **Weather:** only after a cases-only win, compare that model with and without NASA POWER weather available at issue time. Use matched origins, targets and deadlines, including the production reference. Claim improvement only for lower next-week MAE than the cases-only winner. No improvement is a valid result.
+   - **Production:** keep `hybrid_h1_naive` active until explicit approval after comparison on subsequent unseen weeks. Retain the previous version for rollback (ADR 011). Neither research gate automatically promotes a model.
 
 7. Rolling-origin Module 2 numbers stay published for continuity (ADR 007).
 
@@ -49,14 +50,8 @@ Weather already informs the **shipped** export (`hybrid_h1_naive`, ADR 007). Fol
 ## Consequences
 
 - `dengue-ml` walk-forward zoo v1 uses case features only; weather join stays on the existing export path until the ablation phase.
-- `dengue-ml` adds MLForecast / NeuralForecast (and booster) dependencies for the zoo; CI/runtime budgets must account for neural experiments.
-- Shared and ML READMEs must list the five metrics, dual protocols, cases-only v1 bar (beat naïve), and “export still hybrid.”
-- Export path (ADR 003) continues to ship `hybrid_h1_naive` until a later ADR or amendment registers a successor after weather-aware (or explicit) review.
+- Budget for neural experiments and document the comparison settings and coverage alongside results.
 - Does not change OpenAPI forecast shapes.
-
-## Open item
-
-- **Weather ablation how/when** is **deferred by design** until a cases-only walk-forward champion exists. Detail the feature set, origins, and ship gate in an amendment (or new ADR) at that time — do not invent the procedure here. Tracked in [`README.md`](README.md) open-items table.
 
 ## Related
 

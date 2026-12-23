@@ -12,15 +12,15 @@ In production, `dengue-ml` must receive new forecasting inputs and citizen photo
 
 | Pipeline | Input | Trigger | Frequency | Output | Delivery to admin web |
 |----------|-------|---------|-----------|--------|------------------------|
-| Forecasting | Weekly dengue incident reports + lagged weather (NASA POWER; ADR 007) | Scheduled cron / task | Weekly | District forecasts (1/2/4 weeks; horizon-aware hybrid), intervals, model version, timestamp | Via `dengue-backend` |
+| Forecasting | Local training panel through 2026 W37; weekly NDCU suspected cases from dengue.health.gov.lk + lagged weather (NASA POWER; ADR 007) | Scheduled cron / task | Weekly | District forecasts (1/2/4 weeks; horizon-aware hybrid), intervals, model version, timestamp | Via `dengue-backend` |
 | CNN habitat detection | Citizen photos in S3 | Scheduled cron (event-driven later if needed) | Daily bulk | Per-image results (potential habitat, confidence, boxes if detection) | Via `dengue-backend` |
 
 ### Forecasting (weekly)
 
-1. Cron runs a script in/alongside `dengue-ml`.
-2. Fetch latest weekly case data via `ActualsSource` (CSV drop v1; scrape later — ADR 011) and leak-free lagged weather.
-3. Run the Module 2 champion path (`hybrid_h1_naive`: ML at h=1, naïve at h≥2). ADR 007 remains the export default while walk-forward zoo v1 is **cases-only** (ADR 010); replace export only after a later weather-aware (or explicit) registration — not merely because a cases-only model beats naïve.
-4. Write **results only** for the backend (DB, S3 results prefix, or API to backend); retain issued forecasts for predicted-vs-actual feedback (ADR 011).
+1. Poll NDCU Weekly Dengue Updates from dengue.health.gov.lk independently of weekly issuance (ADR 011).
+2. Issue by Sunday 23:00 Asia/Colombo before the Monday target, using only available cases and lagged weather.
+3. Load the registered `hybrid_h1_naive` without refitting. Only explicit promotion changes the active version (ADR 010).
+4. Send **results only** to the backend; retain the original payload and receipt for scoring (ADR 011).
 5. Backend serves forecasts to `dengue-web`.
 
 ### CNN (daily bulk)

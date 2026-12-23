@@ -186,14 +186,14 @@ flowchart LR
 
 Forecast research lives in [`dengue-ml`](https://github.com/TriAxis-Interactive/dengue-ml). Plot PNGs below are mirrored under [`docs/assets/forecast/`](docs/assets/forecast/) so they render here even though `dengue-ml` is private (raw GitHub URLs to private repos do not load in READMEs). Shipped champion: [ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md). **Next research** uses walk-forward holdout + **cases-only** multi-metric zoo first ([ADR 009](docs/decisions/009-walk-forward-holdout-protocol.md), [ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)); weather ablation later; weekly actuals feedback: [ADR 011](docs/decisions/011-production-actuals-feedback.md).
 
-### Production forecast rule
+### Production forecast rule (by lead from the last observation)
 
 | Horizon | Method |
 |--------:|--------|
 | **1 week** | Weather LightGBM blended with naïve (`hybrid_h1_naive`) |
 | **2–4 weeks** | Naïve (last observed week continues) |
 
-COVID-era years **2020–2022** are excluded from LightGBM training (reporting noise), not invented.
+The figures below are **historical rolling-origin results**, not live accuracy. That LightGBM training excluded **2020–2022** because of reporting noise.
 
 | Model | Block MAE | Beats naïve? |
 |-------|----------:|:-------------|
@@ -241,14 +241,15 @@ Labels: `breeding_likely` · `breeding_unlikely` · `uncertain` (OpenAPI `CnnLab
 | Rule | Detail |
 |------|--------|
 | Baseline protocol (Modules 1–2) | Rolling-origin: `min_train=104` weeks, `horizon=4`, `step=13` — published MAE narrative for `hybrid_h1_naive` ([ADR 007](docs/decisions/007-module2-weather-hybrid-champion.md)) |
-| Promotion protocol (next) | Walk-forward holdout: train ≤ **2026w37**; reveal **2026w38–51** one week at a time; direct **4-week-ahead** (no recursive rollout) ([ADR 009](docs/decisions/009-walk-forward-holdout-protocol.md)) |
-| Primary metric | **MAE** — lower is better |
+| Development benchmark | Freeze training through **2026 W37** on the local panel; reveal **2026 W38–50 inclusive** NDCU weeks one at a time without refitting. Complete coverage: 13 weeks × 26 RDHS = **338 next-week pairs**, **1,196 total** across direct horizons 1–4 per model ([ADR 009](docs/decisions/009-walk-forward-holdout-protocol.md)). |
+| Deadline replay | Reconstruct inputs available by **Sunday 23:00 Asia/Colombo** before the Monday target. Freeze at the first deadline, possibly before W37. Direct observation leads through 8, then flagged persistence. Replays and backfills are not live results. |
+| Primary metric | **Next-week MAE** — lower is better; weeks 2–4 are secondary |
 | Also reported (walk-forward) | **MSE, RMSE, RMSLE, R²** (separately; [ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)) |
 | Also reported (Modules 1–2) | RMSE, MASE |
-| Research bar (walk-forward v1) | Beat **cases-only naïve MAE** under walk-forward ([ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)); Module 1/2 bar was beat naïve under rolling-origin |
-| Export bar | Stays **`hybrid_h1_naive`** until a later weather ablation beats the cases-only walk-forward champion (or an explicit ship decision) — cases-only win alone does not replace export |
-| Model zoo (v1) | **Cases-only** features: Naïve, Ridge, LightGBM, XGBoost, CatBoost (+ Δ/hybrid), N-HiTS, DLinear via Nixtla; TFT only if it clears the naïve bar; **no weather** in this phase ([ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)) |
-| Production actuals | Closed week only via `ActualsSource` (CSV drop v1) + predicted-vs-actual feedback ([ADR 011](docs/decisions/011-production-actuals-feedback.md)) |
+| Cases-only comparison | Naïve (persistence), Ridge, LightGBM, XGBoost, CatBoost, N-HiTS and DLinear. Compare the active hybrid separately. |
+| Research bar | Beat persistence on next-week MAE with complete coverage. Only then test whether issue-time weather improves the same winner on matched observations ([ADR 010](docs/decisions/010-forecast-metrics-and-model-zoo.md)). |
+| Export bar | Keep **`hybrid_h1_naive`** until explicit promotion after comparison on subsequent unseen weeks. Retain the previous version for rollback. |
+| Live scoring | Score the original on-time, accepted district batch against matching **NDCU suspected cases** from dengue.health.gov.lk, including late reports. Training stays on the local panel; scores include that series break ([ADR 011](docs/decisions/011-production-actuals-feedback.md)). |
 
 Narratives and tables: [`dengue-ml` README](https://github.com/TriAxis-Interactive/dengue-ml#readme) · notebooks `02_baselines`, `03_weather_covariates`.
 
@@ -344,14 +345,14 @@ Kalmunai is an **RDHS unit**, not a missing district. On forecast export, **KLM 
 | [006](docs/decisions/006-weekly-cases-rdhs-panel.md) | Weekly epi panel uses RDHS codes (incl. Kalmunai) |
 | [007](docs/decisions/007-module2-weather-hybrid-champion.md) | Weather hybrid `hybrid_h1_naive` beats naïve MAE |
 | [008](docs/decisions/008-lock-openapi-v0.1.0-web-aligns.md) | Lock OpenAPI `v0.1.0`; web aligns to contract |
-| [009](docs/decisions/009-walk-forward-holdout-protocol.md) | Walk-forward holdout (≤2026w37 train; 38–51 reveal) |
+| [009](docs/decisions/009-walk-forward-holdout-protocol.md) | Fixed W37 benchmark (2026 W38–50) and deadline replay |
 | [010](docs/decisions/010-forecast-metrics-and-model-zoo.md) | Metrics suite + cases-only multi-model zoo v1 (weather later) |
-| [011](docs/decisions/011-production-actuals-feedback.md) | `ActualsSource` CSV drop + predicted-vs-actual feedback |
+| [011](docs/decisions/011-production-actuals-feedback.md) | NDCU weekly actuals, issuance and live feedback |
 | [012](docs/decisions/012-openapi-v0.1.1-hitl-media.md) | OpenAPI `v0.1.1` HITL review + backend media |
 | [013](docs/decisions/013-openapi-v0.1.2-login.md) | OpenAPI `v0.1.2` citizen/officer login |
 | [014](docs/decisions/014-openapi-v0.1.3-triage.md) | OpenAPI `v0.1.3` officer report/alert triage |
 
-Index: [`docs/decisions/README.md`](docs/decisions/README.md) · Open items / working rules (holdout path, scrape URL, weather ablation, docs-before-code): same index · Architecture notes: [`docs/architecture.md`](docs/architecture.md).
+Index and working rules: [`docs/decisions/README.md`](docs/decisions/README.md) · Architecture notes: [`docs/architecture.md`](docs/architecture.md).
 
 ---
 

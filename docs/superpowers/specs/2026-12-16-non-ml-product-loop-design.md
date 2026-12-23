@@ -30,7 +30,7 @@ Login requires a contract bump. The user chose OpenAPI `0.1.2` with `POST /auth/
 
 ## Non-goals
 
-- Weekly ML ingest, walk-forward on `dengue-ml` `main`, holdout 2026w38–51, or stopping ML S3 photo fetch.
+- Weekly ML ingest, walk-forward on `dengue-ml` `main`, the [forecast holdout](../../decisions/009-walk-forward-holdout-protocol.md), or stopping ML S3 photo fetch.
 - Mock-only web routes: `/dashboard/summary`, `/maps/breeding-areas`, report/alert status PATCHes.
 - Production user directory, password reset, OAuth, or refresh-token rotation.
 - Remote push delivery (FCM/APNs). Notifications in this pass are local device notifications.

@@ -43,7 +43,7 @@ Everything in this system is new learning for ashmax77. We need a delivery order
 - Phase 1 started in **`dengue-ml`** (inspect/clean weekly cases), not OpenAPI churn.
 - Module 1 closed with **naïve** as case-only MAE champion; weather work proceeded under the same validation protocol.
 - Module 2 outcomes (NASA POWER weather, `hybrid_h1_naive` champion): [`007-module2-weather-hybrid-champion.md`](007-module2-weather-hybrid-champion.md).
-- Candidate sources to verify before production use: Epidemiology Unit WER, NDCU, denguedatahub, NASA POWER (coverage, definitions, licensing).
+- [ADR 011](011-production-actuals-feedback.md) keeps the local panel for training and uses NDCU suspected cases from dengue.health.gov.lk for validation and production weekly actuals.
 
 ## Related
 

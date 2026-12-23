@@ -14,9 +14,9 @@ Use **scheduled supervised retraining / fine-tuning** on newly arrived labeled o
 
 ### Forecasting
 
-- Weekly job appends latest official case data to the historical set.
-- Retrain or fine-tune forecasting models (e.g. LightGBM, SARIMA, LSTM).
-- Register a new model version (e.g. MLflow) for subsequent forecasts.
+- Score original accepted forecasts against matching NDCU weekly actuals before any later candidate review ([ADR 011](011-production-actuals-feedback.md)). Training remains on the local panel through 2026 W37.
+- Retrain and register a candidate separately from issuance. Compare with the active model on subsequent unseen weeks.
+- Require explicit promotion and keep the previous version available for rollback.
 
 ### CNN habitat detection
 
